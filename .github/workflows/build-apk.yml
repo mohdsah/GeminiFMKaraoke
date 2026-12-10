@@ -11,11 +11,22 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Sediakan fon (offline dalam app)
+        run: |
+          mkdir -p app/src/main/assets/fonts /tmp/fonts && cd /tmp/fonts
+          for p in russo-one kaushan-script barlow-condensed barlow; do
+            npm pack @fontsource/$p --silent
+            tar xzf fontsource-$p-*.tgz
+            cp package/files/$p-latin-*-normal.woff2 $GITHUB_WORKSPACE/app/src/main/assets/fonts/ || true
+            rm -rf package
+          done
+          ls $GITHUB_WORKSPACE/app/src/main/assets/fonts
       - name: Bina APK
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
+          mv app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/GEMINIFM-Karaoke-v2.0.0.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: GEMINIFM-Karaoke-APK
+          name: GEMINIFM-Karaoke-APK-v2
           path: app/build/outputs/apk/release/*.apk

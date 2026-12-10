@@ -1,3 +1,14 @@
+# GEMINIFM Karaoke Studio v2.0
+
+Ciri: lirik ikut masa lagu, mikrofon dengan gema, kawalan aras vokal, equalizer 5 jalur,
+carian & kategori, muat turun untuk offline, mod online/offline, Bluetooth, playlist & antrian,
+rakaman persembahan, dan Panel Admin (Tetapan > Panel Admin) untuk urus koleksi lagu online.
+
+Backend: Supabase projek `geminifm-media` (jadual `songs`, `admins`, bucket storan `songs`).
+Untuk tambah admin lain: masukkan emel ke jadual `admins` dalam Supabase.
+
+---
+
 GEMINIFM Karaoke Studio - Projek Android (APK)
 ==============================================
 

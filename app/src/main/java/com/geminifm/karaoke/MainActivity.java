@@ -1,21 +1,44 @@
 package com.geminifm.karaoke;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.provider.Settings;
+import android.util.Base64;
 import android.view.Window;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import androidx.webkit.WebViewAssetLoader;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+
 public class MainActivity extends Activity {
     private static final int PICK_FILES = 101;
+    private static final int REQ_MIC = 201;
+    private static final String HOME = "https://appassets.androidplatform.net/assets/index.html";
+
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
+    private PermissionRequest pendingMic;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -23,17 +46,54 @@ public class MainActivity extends Activity {
         Window w = getWindow();
         w.setStatusBarColor(Color.parseColor("#0A0416"));
         w.setNavigationBarColor(Color.parseColor("#0A0416"));
+        w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+
+        // Fail app dihidangkan dari alamat https dalaman supaya mikrofon & storan berfungsi
+        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
 
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#0A0416"));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);          // simpan Favorit, Sejarah, Tetapan
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setAllowFileAccess(true);
-        web.setWebViewClient(new WebViewClient());
+        s.setAllowFileAccess(false);
+        web.addJavascriptInterface(new Bridge(), "Android");
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                return loader.shouldInterceptRequest(r.getUrl());
+            }
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                String host = r.getUrl().getHost();
+                if ("appassets.androidplatform.net".equals(host)) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (Exception ignored) {}
+                return true;
+            }
+        });
+
         web.setWebChromeClient(new WebChromeClient() {
-            // Membolehkan butang "Import lagu sendiri" memilih fail MP3 + LRC
+            @Override
+            public void onPermissionRequest(final PermissionRequest req) {
+                runOnUiThread(() -> {
+                    boolean wantsMic = false;
+                    for (String r : req.getResources())
+                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) wantsMic = true;
+                    if (!wantsMic) { req.deny(); return; }
+                    if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        req.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                    } else {
+                        pendingMic = req;
+                        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+                    }
+                });
+            }
+
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
@@ -41,9 +101,9 @@ public class MainActivity extends Activity {
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType("*/*");
-                i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
                 try {
-                    startActivityForResult(Intent.createChooser(i, "Pilih lagu & lirik"), PICK_FILES);
+                    startActivityForResult(Intent.createChooser(i, "Pilih fail"), PICK_FILES);
                 } catch (Exception e) {
                     fileCallback = null;
                     return false;
@@ -51,9 +111,65 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+
         setContentView(web);
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
-        else web.loadUrl("file:///android_asset/index.html");
+        else web.loadUrl(HOME);
+    }
+
+    /** Fungsi yang boleh dipanggil dari JavaScript: window.Android.* */
+    private class Bridge {
+        @JavascriptInterface
+        public void openBluetooth() {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); }
+                catch (Exception e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
+            });
+        }
+
+        @JavascriptInterface
+        public void requestMic() {
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
+                runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC));
+        }
+
+        @JavascriptInterface
+        public boolean saveFile(String name, String base64, String mime) {
+            try {
+                byte[] data = Base64.decode(base64, Base64.DEFAULT);
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                    cv.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                    cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/GEMINIFM");
+                    Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    if (uri == null) return false;
+                    try (OutputStream os = getContentResolver().openOutputStream(uri)) { os.write(data); }
+                } else {
+                    if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                        runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 301));
+                        return false;
+                    }
+                    File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "GEMINIFM");
+                    if (!dir.exists()) dir.mkdirs();
+                    try (FileOutputStream fo = new FileOutputStream(new File(dir, name))) { fo.write(data); }
+                }
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == REQ_MIC && pendingMic != null) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED)
+                pendingMic.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            else pendingMic.deny();
+            pendingMic = null;
+        }
     }
 
     @Override
@@ -79,8 +195,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        // Butang Back telefon: kembali ke Home dahulu, baru keluar
-        web.evaluateJavascript("window.gfmBack&&window.gfmBack()", r -> {
+        web.evaluateJavascript("window.gfmBack?window.gfmBack():false", r -> {
             if (!"true".equals(r)) MainActivity.super.onBackPressed();
         });
     }
