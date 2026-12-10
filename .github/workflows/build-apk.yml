@@ -31,6 +31,12 @@ jobs:
           tar xzf pdfjs-dist-4.10.38.tgz
           cp package/legacy/build/pdf.min.mjs $GITHUB_WORKSPACE/app/src/main/assets/pdfjs/pdf.min.js
           cp package/legacy/build/pdf.worker.min.mjs $GITHUB_WORKSPACE/app/src/main/assets/pdfjs/pdf.worker.min.js
+      - name: Sediakan penukar MP3 (rakaman)
+        run: |
+          mkdir -p app/src/main/assets/lame /tmp/lame && cd /tmp/lame
+          npm pack lamejs@1.2.1 --silent
+          tar xzf lamejs-1.2.1.tgz
+          cp package/lame.min.js $GITHUB_WORKSPACE/app/src/main/assets/lame/lame.min.js
       - name: Versi & kunci tandatangan
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}

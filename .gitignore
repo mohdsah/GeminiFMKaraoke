@@ -5,3 +5,4 @@ local.properties
 *.iml
 app/src/main/assets/fonts/
 app/src/main/assets/pdfjs/
+app/src/main/assets/lame/
