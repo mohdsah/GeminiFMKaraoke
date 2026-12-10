@@ -41,6 +41,14 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingMic;
     private volatile File webDir;
+    static java.lang.ref.WeakReference<MainActivity> self;
+    private String pendingNotif;
+
+    /** Arahan dari pemain di skrin kunci / notifikasi */
+    static void media(String cmd) {
+        MainActivity a = self != null ? self.get() : null;
+        if (a != null) a.runOnUiThread(() -> a.web.evaluateJavascript("window.gfmMedia&&window.gfmMedia('" + cmd + "')", null));
+    }
 
     private static String mime(String path) {
         String p = path.toLowerCase();
@@ -140,6 +148,12 @@ public class MainActivity extends Activity {
         });
 
         setContentView(web);
+        self = new java.lang.ref.WeakReference<>(this);
+        NotifWorker.channel(this);
+        NotifWorker.schedule(this);
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 401);
+        pendingNotif = getIntent() != null ? getIntent().getStringExtra("notif") : null;
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(HOME);
 
@@ -158,6 +172,26 @@ public class MainActivity extends Activity {
                 catch (Exception e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
             });
         }
+
+        @JavascriptInterface
+        public void mediaState(String title, String artist, boolean playing) { MediaService.update(MainActivity.this, title, artist, playing); }
+
+        @JavascriptInterface
+        public void mediaStop() { MediaService.stop(MainActivity.this); }
+
+        @JavascriptInterface
+        public void setDevice(String key, boolean on) {
+            getSharedPreferences(NotifWorker.PREFS, MODE_PRIVATE).edit().putString("device", key).putBoolean("on", on).apply();
+        }
+
+        @JavascriptInterface
+        public void notifSeen(long maxId) {
+            android.content.SharedPreferences p = getSharedPreferences(NotifWorker.PREFS, MODE_PRIVATE);
+            if (maxId > p.getLong("lastId", 0)) p.edit().putLong("lastId", maxId).apply();
+        }
+
+        @JavascriptInterface
+        public String takeNotif() { String n = pendingNotif; pendingNotif = null; return n; }
 
         @JavascriptInterface
         public String appInfo() {
@@ -238,5 +272,12 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        String n = i.getStringExtra("notif");
+        if (n != null) web.evaluateJavascript("window.gfmOpenNotif&&window.gfmOpenNotif(" + org.json.JSONObject.quote(n) + ")", null);
+    }
+
+    @Override
+    protected void onDestroy() { MediaService.stop(this); web.destroy(); super.onDestroy(); }
 }

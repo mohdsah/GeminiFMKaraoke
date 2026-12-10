@@ -83,6 +83,7 @@ pre{white-space:pre-wrap;max-height:180px;overflow:auto;background:var(--card2);
    <button data-tab="songs">🎵 Lagu</button>
    <button data-tab="perfs">🎤 Persembahan</button>
    <button data-tab="users">👥 Pengguna</button>
+   <button data-tab="notif">🔔 Notifikasi</button>
    <button data-tab="config">⚙️ Tetapan App</button>
   </div>
   <div id="tdash"></div>
@@ -90,6 +91,7 @@ pre{white-space:pre-wrap;max-height:180px;overflow:auto;background:var(--card2);
   <div id="tsongs" hidden><input id="q" type="search" placeholder="Cari tajuk atau penyanyi..." autocomplete="off"><div class="card" style="margin-top:10px;padding:4px 14px" id="list"></div><button class="btn bp" id="toUpload">+ Muat Naik Lagu (MP3 + lirik → LRC automatik)</button></div>
   <div id="tperfs" hidden><input id="pq" type="search" placeholder="Cari lagu, nama atau kapsyen..." autocomplete="off"><div class="card" style="margin-top:10px;padding:4px 14px" id="plist"></div></div>
   <div id="tusers" hidden><div class="two" style="margin-bottom:8px"><input id="uq" type="search" placeholder="Cari nama atau emel..." autocomplete="off"><select id="uf"><option value="">Semua pengguna</option><option value="sub">Pelanggan</option><option value="adm">Admin</option><option value="ban">Disekat</option><option value="free">Ahli percuma</option></select></div><div class="card" style="padding:4px 14px" id="ulist"></div></div>
+  <div id="tnotif" hidden></div>
   <div id="tconfig" hidden></div>
  </section>
 </div>
@@ -123,8 +125,8 @@ async function enter(){const p=await SBX.loadProfile();if(!p?.admin){msg('#lmsg'
 async function loadAll(){const [s,u,p,c]=await Promise.all([api('/rest/v1/songs?select=*,profiles(name,email)&order=created_at.desc'),api('/rest/v1/rpc/admin_users',{method:'POST',headers:J,body:'{}'}),api('/rest/v1/performances?select=*,parent:parent_id(user_name)&order=created_at.desc&limit=200'),api('/rest/v1/app_config?select=*')]);
  songs=s;users=u;perfs=p;cfg={};c.forEach(x=>cfg[x.key]=x.value);render()}
 function render(){const pend=songs.filter(s=>s.status=='pending');$('#pc').hidden=!pend.length;$('#pc').textContent=pend.length;
- $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==tab));['dash','pend','songs','perfs','users','config'].forEach(k=>$('#t'+k).hidden=k!=tab);
- ({dash:renderDash,pend:()=>renderPend(pend),songs:renderSongs,perfs:renderPerfs,users:renderUsers,config:renderConfig})[tab]()}
+ $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==tab));['dash','pend','songs','perfs','users','notif','config'].forEach(k=>$('#t'+k).hidden=k!=tab);
+ ({dash:renderDash,pend:()=>renderPend(pend),songs:renderSongs,perfs:renderPerfs,users:renderUsers,notif:renderNotif,config:renderConfig})[tab]()}
 $$('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
 
 /* ---- DASHBOARD ---- */
@@ -165,6 +167,7 @@ function userSheet(u){const me=u.id==SBX.ses?.uid;
  <h3>Profil</h3><label for="un">Nama</label><input id="un" value="${esc(u.name||'')}" maxlength="40"><label for="ub">Bio</label><input id="ub" value="${esc(u.bio||'')}" maxlength="160"><button class="btn ghost" id="uprof">Simpan profil</button>
  <h3>Peranan</h3>${me?'<p class="note">Ini akaun anda.</p>':u.is_admin?'<button class="btn ghost" id="radm">Buang hak admin</button>':'<button class="btn ghost" id="madm">Jadikan admin</button>'}
  <h3>Sekatan</h3>${me?'':`<div class="four"><button class="btn by" data-ban="1">1 hari</button><button class="btn by" data-ban="7">7 hari</button><button class="btn by" data-ban="30">30 hari</button><button class="btn br" data-ban="36500">Kekal</button></div>${u.banned_until&&new Date(u.banned_until)>now()?'<button class="btn bg" data-ban="0">Buang sekatan</button>':''}<p class="note">Pengguna disekat tidak boleh menyanyi, berkongsi, memuat naik atau menyukai.</p>`}
+ <h3>Hantar mesej</h3><input id="umT" maxlength="120" placeholder="Tajuk mesej"><input id="umB" maxlength="500" placeholder="Mesej (pilihan)" style="margin-top:8px"><button class="btn ghost" id="umSend">🔔 Hantar notifikasi kepada pengguna ini</button>
  <h3>Kandungan</h3><button class="btn ghost" id="uperfs">Lihat persembahan pengguna ini</button>
  ${me?'':'<button class="btn br" id="udel">Padam akaun ini sepenuhnya</button>'}<div class="msg" id="umsg"></div>`);
  const patch=async body=>{try{const [r]=await api('/rest/v1/profiles?id=eq.'+u.id,{method:'PATCH',headers:JR,body:JSON.stringify(body)});Object.assign(u,r);render();userSheet(u);toast('Disimpan')}catch(e){msg('#umsg',e.message)}};
@@ -174,8 +177,23 @@ function userSheet(u){const me=u.id==SBX.ses?.uid;
  $$('[data-ban]').forEach(x=>x.onclick=()=>{const d=+x.dataset.ban;if(!d)return patch({banned_until:null});const b=now();b.setDate(b.getDate()+d);patch({banned_until:b.toISOString()})});
  const ma=$('#madm');if(ma)ma.onclick=()=>confirm2(ma,'Tekan lagi untuk sahkan',async()=>{try{await api('/rest/v1/admins',{method:'POST',headers:J,body:JSON.stringify({email:u.email})});u.is_admin=true;render();userSheet(u);toast('Kini admin')}catch(e){msg('#umsg',e.message)}});
  const ra=$('#radm');if(ra)ra.onclick=()=>confirm2(ra,'Tekan lagi untuk sahkan',async()=>{try{await api('/rest/v1/admins?email=eq.'+encodeURIComponent(u.email),{method:'DELETE'});u.is_admin=false;render();userSheet(u);toast('Hak admin dibuang')}catch(e){msg('#umsg',e.message)}});
+ $('#umSend').onclick=()=>sendNotif(u.id,$('#umT').value,$('#umB').value,'#umsg');
  $('#uperfs').onclick=()=>{close();tab='perfs';$('#pq').value=u.name||'';render()};
  const ud=$('#udel');if(ud)ud.onclick=()=>confirm2(ud,'Tekan lagi — akaun & semua rakaman dipadam',async()=>{try{await api('/rest/v1/rpc/admin_delete_user',{method:'POST',headers:J,body:JSON.stringify({uid:u.id})});users=users.filter(x=>x!=u);perfs=perfs.filter(p=>p.user_id!=u.id);close();render();toast('Akaun dipadam')}catch(e){msg('#umsg',e.message)}})}
+
+/* ---- NOTIFIKASI ---- */
+async function sendNotif(target,title,body,msgId){if(!title.trim())return msg(msgId,'Isi tajuk.');
+ try{await api('/rest/v1/notifications',{method:'POST',headers:{...J,Prefer:'return=minimal'},body:JSON.stringify({user_id:target||null,type:'admin',title:title.trim().slice(0,120),body:body.trim().slice(0,500)||null})});msg(msgId,target?'✓ Mesej dihantar':'✓ Pengumuman dihantar kepada semua pengguna',true);return true}catch(e){msg(msgId,e.message)}}
+async function renderNotif(){const box=$('#tnotif');
+ box.innerHTML=`<div class="card"><h2>📢 Hantar Notifikasi</h2><label for="nTo">Kepada</label><select id="nTo"><option value="">Semua pengguna</option>${users.map(u=>`<option value="${u.id}">${esc(u.name||'-')} — ${esc(u.email)}</option>`).join('')}</select>
+ <label for="nT">Tajuk</label><input id="nT" maxlength="120" placeholder="Contoh: Pertandingan karaoke bermula!"><label for="nB">Mesej</label><textarea id="nB" maxlength="500" style="min-height:90px;font:15px Barlow,sans-serif" placeholder="Butiran…"></textarea>
+ <button class="btn bp" id="nSend">Hantar</button><div class="msg" id="nmsg"></div><p class="note">Muncul di loceng 🔔 dalam app serta-merta, dan di telefon pengguna dalam masa ~15 minit (jika notifikasi dihidupkan).</p></div>
+ <div class="card"><h2>Notifikasi terkini</h2><div id="nRecent"><div class="empty">Memuatkan…</div></div></div>`;
+ $('#nSend').onclick=async()=>{const b=$('#nSend');b.disabled=true;if(await sendNotif($('#nTo').value,$('#nT').value,$('#nB').value,'#nmsg')){$('#nT').value='';$('#nB').value='';loadRecent()}b.disabled=false};
+ loadRecent()}
+async function loadRecent(){try{const rows=await api('/rest/v1/notifications?select=*&order=id.desc&limit=40');const nm=id=>{const u=users.find(x=>x.id==id);return u?(u.name||u.email):'?'};
+ $('#nRecent').innerHTML=rows.length?rows.map(n=>`<div class="row"><div class="m"><b>${esc(n.title)}</b><small>${n.user_id?'Kepada '+esc(nm(n.user_id)):'Semua pengguna'} · ${esc(n.type)} · ${dt(n.created_at)}${n.user_id&&n.read_at?' · dibaca':''}</small>${n.body?`<small>${esc(n.body)}</small>`:''}</div><button class="sm" data-ndel="${n.id}">Padam</button></div>`).join(''):'<div class="empty">Tiada lagi.</div>';
+ $$('[data-ndel]').forEach(x=>x.onclick=()=>confirm2(x,'Pasti?',async()=>{try{await api('/rest/v1/notifications?id=eq.'+x.dataset.ndel,{method:'DELETE'});loadRecent()}catch(e){toast(e.message)}}))}catch(e){$('#nRecent').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 
 /* ---- TETAPAN APP ---- */
 function renderConfig(){const an=cfg.announcement||{on:false,text:''},sl=cfg.slides||[[],[],[]];
