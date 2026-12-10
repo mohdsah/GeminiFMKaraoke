@@ -123,18 +123,18 @@ function confirm2(btn,label,fn){if(btn.dataset.sure!='1'){btn.dataset.sure='1';b
 
 $('#lform').onsubmit=async e=>{e.preventDefault();$('#lbtn').disabled=true;try{await SBX.signIn($('#em').value.trim(),$('#pw').value);await enter()}catch(err){msg('#lmsg',err.message)}finally{$('#lbtn').disabled=false}};
 async function enter(){const p=await SBX.loadProfile();if(!p?.admin){msg('#lmsg','Akaun '+(SBX.ses?.email||'')+' bukan admin.');return}
- $('#login').hidden=true;$('#panel').hidden=false;$('#logout').style.visibility='visible';await loadAll()}
+ $('#login').hidden=true;$('#panel').hidden=false;$('#logout').style.visibility='visible';await loadAll();const m=location.hash.match(/^#chat-(\d+)$/);if(m&&reqs.find(r=>r.id==+m[1])){tab='req';render();openChat(+m[1])}}
 async function loadAll(){reqs=await api('/rest/v1/requests?select=*&order=id.desc&limit=200').catch(()=>[]);const [s,u,p,c]=await Promise.all([api('/rest/v1/songs?select=*,profiles(name,email)&order=created_at.desc'),api('/rest/v1/rpc/admin_users',{method:'POST',headers:J,body:'{}'}),api('/rest/v1/performances?select=*,parent:parent_id(user_name)&order=created_at.desc&limit=200'),api('/rest/v1/app_config?select=*')]);
  songs=s;users=u;perfs=p;cfg={};c.forEach(x=>cfg[x.key]=x.value);render()}
 function render(){const pend=songs.filter(s=>s.status=='pending');$('#pc').hidden=!pend.length;$('#pc').textContent=pend.length;
- $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==tab));['dash','req','pend','songs','perfs','users','notif','config'].forEach(k=>$('#t'+k).hidden=k!=tab);$('#rc').hidden=!reqs.filter(r=>r.status=='baru').length;$('#rc').textContent=reqs.filter(r=>r.status=='baru').length;
+ $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==tab));['dash','req','pend','songs','perfs','users','notif','config'].forEach(k=>$('#t'+k).hidden=k!=tab);$('#rc').hidden=!reqs.filter(r=>r.unread_admin).length;$('#rc').textContent=reqs.filter(r=>r.unread_admin).length;
  ({req:renderReq,dash:renderDash,pend:()=>renderPend(pend),songs:renderSongs,perfs:renderPerfs,users:renderUsers,notif:renderNotif,config:renderConfig})[tab]()}
 $$('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
 
 /* ---- DASHBOARD ---- */
 async function renderDash(){const box=$('#tdash');let st={};try{st=await api('/rest/v1/rpc/admin_stats',{method:'POST',headers:J,body:'{}'})}catch(e){}
  const tile=(v,l,s)=>`<div class="stat"><b>${v??0}</b><span>${l}</span>${s?`<small>${s}</small>`:''}</div>`;
- box.innerHTML=`<div class="stats">${tile(reqs.filter(r=>r.status=='baru').length,'Permohonan baru')}${tile(st.users,'Pengguna','+'+(st.users_7d||0)+' minggu ini')}${tile(st.subs,'Pelanggan')}${tile(st.banned,'Disekat')}${tile(st.songs,'Lagu aktif')}${tile(st.pending,'Menunggu')}${tile(st.song_plays,'Kali lagu dimain')}${tile(st.perfs,'Persembahan','+'+(st.perfs_7d||0)+' minggu ini')}${tile(st.perf_plays,'Kali didengar')}${tile(st.likes,'♥ Suka')}</div>
+ box.innerHTML=`<div class="stats">${tile(reqs.filter(r=>r.unread_admin).length,'Mesej belum dibaca')}${tile(st.users,'Pengguna','+'+(st.users_7d||0)+' minggu ini')}${tile(st.subs,'Pelanggan')}${tile(st.banned,'Disekat')}${tile(st.songs,'Lagu aktif')}${tile(st.pending,'Menunggu')}${tile(st.song_plays,'Kali lagu dimain')}${tile(st.perfs,'Persembahan','+'+(st.perfs_7d||0)+' minggu ini')}${tile(st.perf_plays,'Kali didengar')}${tile(st.likes,'♥ Suka')}</div>
  <div class="card"><h2>Persembahan terkini</h2>${perfs.slice(0,5).map(p=>`<div class="row"><div class="m"><b>${esc(p.song_title)}</b><small>${esc(p.user_name)} · ${esc(p.mode)} · ${dt(p.created_at)}</small></div><button class="sm" data-pplay="${p.id}">▶</button></div>`).join('')||'<div class="empty">Tiada lagi</div>'}</div>
  <div class="card"><h2>Pengguna baharu</h2>${users.slice(0,5).map(u=>`<div class="row"><div class="m"><b>${esc(u.name||'-')}</b><small>${esc(u.email)} · ${dt(u.created_at)}</small></div><button class="sm" data-user="${u.id}">Urus</button></div>`).join('')||'<div class="empty">Tiada lagi</div>'}</div>
  <button class="btn ghost" id="reload">↻ Muat semula semua data</button>`;
@@ -183,20 +183,31 @@ function userSheet(u){const me=u.id==SBX.ses?.uid;
  $('#uperfs').onclick=()=>{close();tab='perfs';$('#pq').value=u.name||'';render()};
  const ud=$('#udel');if(ud)ud.onclick=()=>confirm2(ud,'Tekan lagi — akaun & semua rakaman dipadam',async()=>{try{await api('/rest/v1/rpc/admin_delete_user',{method:'POST',headers:J,body:JSON.stringify({uid:u.id})});users=users.filter(x=>x!=u);perfs=perfs.filter(p=>p.user_id!=u.id);close();render();toast('Akaun dipadam')}catch(e){msg('#umsg',e.message)}})}
 
-/* ---- PERMOHONAN ---- */
-const KIND={langganan:'⭐ Langganan',bantuan:'🛟 Bantuan',lain:'💬 Lain-lain'};
-function renderReq(){const open=reqs.filter(r=>r.status=='baru'),done=reqs.filter(r=>r.status!='baru').slice(0,30),uN=id=>{const u=users.find(x=>x.id==id);return u?`${esc(u.name||'-')} · ${esc(u.email)}`:'Pengguna'};
- const card=r=>`<div class="pend" style="${r.status=='baru'?'':'border-color:var(--line);opacity:.85'}"><b style="font:700 18px 'Barlow Condensed',sans-serif">${KIND[r.kind]||r.kind}</b> <span class="pill ${r.status=='baru'?'sub':r.status=='selesai'?'ok':'off'}">${r.status}</span><div class="note">${uN(r.user_id)} · ${dt(r.created_at)}</div>${r.message?`<p style="margin:8px 0;white-space:pre-wrap">${esc(r.message)}</p>`:'<p class="note">(tiada mesej)</p>'}${r.reply?`<p class="note">Balasan: ${esc(r.reply)}</p>`:''}
-  ${r.status=='baru'?`${r.kind=='langganan'?`<div class="three"><button class="btn bp" data-rsub="${r.id}" data-m="1">Aktif 1 bln</button><button class="btn bp" data-rsub="${r.id}" data-m="3">Aktif 3 bln</button><button class="btn bp" data-rsub="${r.id}" data-m="12">Aktif 1 thn</button></div>`:''}
-  <input id="rr${r.id}" placeholder="Tulis balasan (dihantar ke loceng 🔔 pengguna)" maxlength="600" style="margin-top:10px"><div class="three"><button class="btn ghost" data-rrep="${r.id}">Balas & selesai</button><button class="btn br" data-rno="${r.id}">Tolak</button><button class="btn ghost" data-ruser="${r.user_id}">Profil</button></div>`:''}</div>`;
- $('#treq').innerHTML=(open.length?open.map(card).join(''):'<div class="card empty">Tiada permohonan baru. 🎉</div>')+(done.length?'<h3>Sudah diurus</h3>'+done.map(card).join(''):'')}
-async function handleReq(id,patch){try{const [r]=await api('/rest/v1/requests?id=eq.'+id,{method:'PATCH',headers:JR,body:JSON.stringify({...patch,handled_at:new Date().toISOString()})});Object.assign(reqs.find(x=>x.id==id),r);render();toast('Selesai — pengguna menerima notifikasi')}catch(e){toast(e.message)}}
-document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.rsub){const r=reqs.find(x=>x.id==d.rsub),u=users.find(x=>x.id==r.user_id);if(!u)return toast('Pengguna tiada');const base=u.sub_until&&new Date(u.sub_until)>new Date()?new Date(u.sub_until):new Date();base.setMonth(base.getMonth()+ +d.m);
-  try{const [p]=await api('/rest/v1/profiles?id=eq.'+u.id,{method:'PATCH',headers:JR,body:JSON.stringify({sub_until:base.toISOString()})});Object.assign(u,p);await handleReq(r.id,{status:'selesai',reply:($('#rr'+r.id).value.trim()||'Langganan aktif hingga '+dt(base)+'. Selamat memuat naik lagu!')})}catch(err){toast(err.message)}}
- if(d.rrep){const v=$('#rr'+d.rrep).value.trim();handleReq(+d.rrep,{status:'selesai',reply:v||'Terima kasih, mesej anda telah kami terima.'})}
- if(d.rno){handleReq(+d.rno,{status:'ditolak',reply:$('#rr'+d.rno).value.trim()||null})}
- if(d.ruser){userSheet(users.find(x=>x.id==d.ruser))}});
+/* ---- PERMOHONAN / CHAT ---- */
+const KIND={langganan:'⭐ Langganan',bantuan:'🛟 Bantuan',lain:'💬 Cadangan'};let lastMsg={},chatT=null;
+async function loadLast(){try{const m=await api('/rest/v1/request_messages?select=request_id,body,from_admin,created_at&order=id.desc&limit=400');lastMsg={};m.forEach(x=>{if(!lastMsg[x.request_id])lastMsg[x.request_id]=x})}catch(e){}}
+async function renderReq(){await loadLast();const uN=id=>{const u=users.find(x=>x.id==id);return u?esc(u.name||u.email):'Pengguna'};
+ const sorted=[...reqs].sort((a,b)=>(b.unread_admin-a.unread_admin)||(new Date(b.last_msg_at||b.created_at)-new Date(a.last_msg_at||a.created_at)));
+ const row=r=>{const l=lastMsg[r.id];return `<div class="row" style="cursor:pointer" data-chat="${r.id}"><div class="m"><b>${r.unread_admin?'🔴 ':''}${KIND[r.kind]||r.kind} · ${uN(r.user_id)}</b><small>${l?(l.from_admin?'Anda: ':'')+esc(l.body.slice(0,90)):'(tiada mesej)'}</small><span class="pill ${r.status=='baru'?'sub':r.status=='selesai'?'ok':'off'}">${r.status=='baru'?'terbuka':r.status}</span><span class="pill">${dt(r.last_msg_at||r.created_at)}</span></div><button class="sm" data-chat="${r.id}">Buka chat</button></div>`};
+ $('#treq').innerHTML=sorted.length?`<div class="card" style="padding:4px 14px">${sorted.map(row).join('')}</div>`:'<div class="card empty">Tiada permohonan atau mesej lagi.</div>'}
+async function openChat(id){const r=reqs.find(x=>x.id==id),u=users.find(x=>x.id==r.user_id)||{};
+ open(`<h2>${KIND[r.kind]||r.kind} · ${esc(u.name||u.email||'Pengguna')}</h2><p class="note">${esc(u.email||'')}${u.sub_until&&new Date(u.sub_until)>new Date()?' · Pelanggan hingga '+dt(u.sub_until):''}</p>
+ <div id="cmsgs" style="max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px;margin:6px 0;background:rgba(0,0,0,.15);border-radius:12px"></div>
+ <textarea id="cin" maxlength="1000" style="min-height:70px;font:15px Barlow,sans-serif" placeholder="Tulis balasan…"></textarea><button class="btn bp" id="csend">💬 Hantar (chat kekal terbuka)</button>
+ <h3>Tindakan</h3><div class="three"><button class="btn by" data-csub="1">⭐ Aktif 1 bln</button><button class="btn by" data-csub="3">⭐ Aktif 3 bln</button><button class="btn by" data-csub="12">⭐ Aktif 1 thn</button></div>
+ <div class="two"><button class="btn bg" id="cdone">✓ Tandakan selesai</button><button class="btn br" id="cclose">Tutup perbualan</button></div><div class="msg" id="cmsg"></div>`);
+ const box=$('#cmsgs');let n=-1;
+ const load=async()=>{try{const m=await api('/rest/v1/request_messages?select=*&request_id=eq.'+id+'&order=id.asc');if(m.length===n)return;n=m.length;
+  box.innerHTML=m.map(x=>`<div style="max-width:82%;align-self:${x.from_admin?'flex-end':'flex-start'};background:${x.from_admin?'linear-gradient(180deg,#c43bff,#7b2cff)':'#251648'};padding:8px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word">${esc(x.body)}<small style="display:block;font-size:11px;opacity:.7">${x.from_admin?'Admin':esc(u.name||'Pengguna')} · ${new Date(x.created_at).toLocaleString('ms-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')||'<p class="note" style="text-align:center">Tiada mesej.</p>';box.scrollTop=box.scrollHeight}catch(e){}};
+ await load();clearInterval(chatT);chatT=setInterval(()=>{if($('#cmsgs'))load();else clearInterval(chatT)},5000);
+ if(r.unread_admin){api('/rest/v1/requests?id=eq.'+id,{method:'PATCH',headers:J,body:JSON.stringify({unread_admin:false})}).then(()=>{r.unread_admin=false;render()}).catch(()=>{})}
+ $('#csend').onclick=async()=>{const v=$('#cin').value.trim();if(!v)return msg('#cmsg','Tulis balasan dahulu.');$('#csend').disabled=true;
+  try{await api('/rest/v1/request_messages',{method:'POST',headers:{...J,Prefer:'return=minimal'},body:JSON.stringify({request_id:id,from_admin:true,body:v})});$('#cin').value='';r.last_msg_at=new Date().toISOString();await load();toast('Dihantar — pengguna menerima notifikasi')}catch(e){msg('#cmsg',e.message)}finally{$('#csend').disabled=false}};
+ const setSt=async(st,note)=>{try{const [x]=await api('/rest/v1/requests?id=eq.'+id,{method:'PATCH',headers:JR,body:JSON.stringify({status:st,handled_at:new Date().toISOString(),reply:note||null})});Object.assign(r,x);render();msg('#cmsg','Status: '+st,true)}catch(e){msg('#cmsg',e.message)}};
+ $$('[data-csub]').forEach(x=>x.onclick=async()=>{if(!u.id)return msg('#cmsg','Pengguna tiada');const base=u.sub_until&&new Date(u.sub_until)>new Date()?new Date(u.sub_until):new Date();base.setMonth(base.getMonth()+ +x.dataset.csub);
+  try{const [p]=await api('/rest/v1/profiles?id=eq.'+u.id,{method:'PATCH',headers:JR,body:JSON.stringify({sub_until:base.toISOString()})});Object.assign(u,p);await setSt('selesai','Langganan aktif hingga '+dt(base)+'.');toast('Langganan diaktifkan')}catch(e){msg('#cmsg',e.message)}});
+ $('#cdone').onclick=()=>setSt('selesai');$('#cclose').onclick=()=>setSt('ditolak')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-chat]');if(b)openChat(+b.dataset.chat)});
 
 /* ---- NOTIFIKASI ---- */
 async function sendNotif(target,title,body,msgId){if(!title.trim())return msg(msgId,'Isi tajuk.');

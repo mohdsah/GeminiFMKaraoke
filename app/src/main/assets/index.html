@@ -551,6 +551,28 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
  <div id="nlist"></div>
 </section>
 
+<!-- CHAT DENGAN ADMIN -->
+<style>
+#chat{padding-bottom:0}
+.thr{display:flex;gap:12px;align-items:center;width:calc(100% - 28px);margin:0 14px 8px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:left}
+.thr.un{border-color:rgba(196,59,255,.6)}.thr .ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-size:20px;flex:none}
+.thr b{font:600 16px "Barlow Condensed",sans-serif;display:block}.thr small{color:var(--mut);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msgs{flex:1;overflow-y:auto;padding:8px 14px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:80%;padding:9px 12px;border-radius:16px;font-size:15px;white-space:pre-wrap;word-wrap:break-word;-webkit-user-select:text;user-select:text}
+.bub.me{align-self:flex-end;background:linear-gradient(180deg,var(--pri2),var(--pri));color:#fff;border-bottom-right-radius:4px}
+.bub.ad{align-self:flex-start;background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bub small{display:block;font-size:11px;opacity:.7;margin-top:3px}
+.cbar{display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.cbar textarea{flex:1;min-height:46px;max-height:120px;border-radius:14px;background:var(--card2);border:1px solid var(--line);color:var(--ink);font:16px Barlow,sans-serif;padding:11px 12px;resize:none;outline:none}
+.cbar button{width:48px;height:48px;border-radius:50%;background:linear-gradient(180deg,var(--pri2),var(--pri));color:#fff;display:grid;place-items:center;flex:none;align-self:flex-end}
+.cst{margin:4px 14px;padding:8px 12px;border-radius:10px;font-size:13px;text-align:center;background:var(--card);color:var(--mut)}
+</style>
+<section class="page" id="chat">
+ <div class="top"><button class="ib" id="chback" aria-label="Kembali"><svg class="i"><use href="#back"/></svg></button><h1 id="chtitle">Hubungi Admin</h1><button class="ib pri" id="chnew" aria-label="Mesej baharu"><svg class="i"><use href="#plus"/></svg></button></div>
+ <div id="chlist" style="overflow-y:auto;flex:1"></div>
+ <div id="chthread" style="display:none;flex:1;flex-direction:column;min-height:0"><div class="msgs" id="chmsgs"></div><div class="cbar"><textarea id="chin" maxlength="1000" placeholder="Tulis mesej…" rows="1"></textarea><button id="chsend" aria-label="Hantar"><svg class="i"><use href="#play"/></svg></button></div></div>
+</section>
+
 <!-- MINI, NAV, SHEET -->
 <style>
 #mini{display:none;align-items:center;gap:10px;margin:0 10px 6px;padding:6px 8px;border-radius:14px;background:var(--card2);border:1px solid rgba(200,90,255,.4);box-shadow:var(--glow);flex:none}
@@ -866,15 +888,15 @@ function drawViz(cv,grid){const W=cv.clientWidth,H=cv.clientHeight,r=devicePixel
  for(let i=0;i<n;i++){const v=live?fd[Math.floor(i/n*fd.length*.7)]/255:.08+.05*Math.sin(i*.7+Date.now()/500);const h=Math.max(4,v*H*.95);for(let y=H;y>H-h;y-=8)x.fillRect(i*W/n+1,y-6,W/n-3,5.5)}}
 
 /* ================= NAVIGATION ================= */
-const NAVP={notifs:'home',home:'home',browse:'home',playlist:'playlist',community:'community',perf:'community',downloads:'account',settings:'account',about:'account',account:'account',upload:'account'};
+const NAVP={chat:'account',notifs:'home',home:'home',browse:'home',playlist:'playlist',community:'community',perf:'community',downloads:'account',settings:'account',about:'account',account:'account',upload:'account'};
 function go(p,push=true){if(p==S.page){refresh();return}if(push&&S.page!='splash')S.stack.push(S.page);S.stack=S.stack.slice(-20);S.page=p;
  $$('.page').forEach(e=>e.classList.toggle('on',e.id==p));$('#nav').classList.toggle('on',p in NAVP);$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go==NAVP[p]));
  refresh();kO.v=kL.v='';$('#'+p).scrollTop=0;updMini()}
 function back(){const p=S.stack.pop();go(p||'home',false);return true}
-function refresh(){const p=S.page;if(p=='home')renderHome();if(p=='browse')renderBrowse();if(p=='playlist')renderPL();if(p=='eq')renderEQ();if(p=='downloads')renderDL();if(p=='settings')renderSet();if(p=='account')renderAcc();if(p=='community')renderComm();if(p=='notifs')renderNotifs();if(p=='upload')renderUp();if(p=='auth')renderAuth();if(p=='player'&&!cur())previewFirst()}
+function refresh(){const p=S.page;if(p=='home')renderHome();if(p=='browse')renderBrowse();if(p=='playlist')renderPL();if(p=='eq')renderEQ();if(p=='downloads')renderDL();if(p=='settings')renderSet();if(p=='account')renderAcc();if(p=='community')renderComm();if(p=='notifs')renderNotifs();if(p=='chat')renderChat();if(p=='upload')renderUp();if(p=='auth')renderAuth();if(p=='player'&&!cur())previewFirst()}
 function previewFirst(){const s=song(S.queue[0])||visible()[0];if(!s)return;$('#ptitle').textContent=s.title;$('#partist').textContent=s.artist;$('#bigart').innerHTML=art(s).replace(/^<svg[^>]*>|<\/svg>$/g,'')}
 function updMini(){$('#mini').classList.toggle('on',!!cur()&&S.page in NAVP)}
-window.gfmBack=()=>{if($('#dlg').classList.contains('on')){closeSheet();return true}if(S.page=='splash')return false;if(S.page=='home'&&!S.stack.length){go('splash',false);return true}return back()};
+window.gfmBack=()=>{if($('#dlg').classList.contains('on')){closeSheet();return true}if(S.page=='chat'&&S.chatId){S.chatId=null;renderChat();return true}if(S.page=='splash')return false;if(S.page=='home'&&!S.stack.length){go('splash',false);return true}return back()};
 
 /* ================= RENDER: HOME ================= */
 let SLIDES=[['Karaoke','Tanpa Had','Nyanyi, Rasa Gembira!'],['Suara','Anda Bintang','Rakam & kongsi persembahan'],['Lagu','Baharu Setiap Minggu','Muat turun & nyanyi offline']];
@@ -1013,14 +1035,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
   if(A=='delpl'){S.pls=S.pls.filter(p=>p.id!=S.plv);S.plv='queue';save();closeSheet();renderPL()}
   if(A=='clrq'){S.queue=[];S.qi=-1;au.pause();save();closeSheet();renderPL();updMini()}
   if(A=='upl'){closeSheet();go(SBX.ses?'upload':'auth')}
-  if(A=='reqsub'||A=='contact'){if(!SBX.ses){closeSheet();loginSheet();return}const sub=A=='reqsub';
-   sheet(`<h3>${sub?'⭐ Mohon Langganan':'✉️ Hubungi Admin'}</h3><p>${sub?'Permohonan anda akan dihantar terus kepada admin dalam app.':'Mesej anda akan diterima admin dalam Panel Admin. Balasan akan muncul di loceng 🔔.'}</p>
-   ${sub?'':'<select class="fld" id="rqk"><option value="bantuan">Bantuan / masalah app</option><option value="langganan">Langganan</option><option value="lain">Cadangan / lain-lain</option></select>'}
-   <textarea class="fld" id="rqm" maxlength="600" style="height:110px;padding-top:10px" placeholder="${sub?'Contoh: Saya mahu langganan 1 bulan. Sudah bayar melalui …':'Tulis mesej anda…'}"></textarea>
-   <div class="row2"><button class="btn ghost" data-act="close">Batal</button><button class="btn bp" id="rqok">Hantar</button></div>`);
-   $('#rqok').onclick=async()=>{const k=sub?'langganan':$('#rqk').value,m=$('#rqm').value.trim();if(!sub&&!m)return toast('Tulis mesej dahulu');
-    try{await SBX.api('/rest/v1/requests',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({kind:k,message:m||null,user_id:SBX.ses.uid})});closeSheet();toast('✓ Dihantar kepada admin');if(S.page=='account')renderAcc()}
-    catch(e){toast(/duplicate|unique/i.test(e.message)?'Anda sudah ada permohonan langganan yang sedang disemak':e.message)}};return}
+  if(A=='reqsub'||A=='contact'){closeSheet();if(!SBX.ses){loginSheet();return}if(A=='reqsub'){const r=(await myRequests()).find(x=>x.kind=='langganan'&&x.status=='baru');if(r){openThread(r.id);return}newThread('langganan');return}S.chatId=null;go('chat');return}
   if(A=='toauth'){closeSheet();amode=id;go('auth')}
   if(A=='imp'){closeSheet();$('#file').click()}
   if(A=='recs'){closeSheet();S.dtab='rec';go('downloads')}
@@ -1393,7 +1408,7 @@ async function renderAcc(){const b=$('#accbody'),me=SBX.ses,uid=S.profId||me?.ui
   $('#logout').onclick=()=>{unregDevice();SBX.signOut();au.pause();au3.pause();micOff();updAccUI();S.songs=S.songs.filter(s=>s.src!='online'||s.saved);S.liked.clear();fetchCatalog();S.stack=[];go('home',false);toast('Anda telah log keluar')};
   $('#editProf').onclick=()=>{sheet(`<h3>Edit Profil</h3><label class="l" style="display:block;margin-top:6px">Nama</label><input class="fld" id="pfn" maxlength="40" value="${esc(name)}"><label class="l" style="display:block;margin-top:10px">Bio</label><textarea class="fld" id="pfb" maxlength="160" style="height:80px;padding-top:10px">${esc(pub.bio||'')}</textarea><div class="row2"><button class="btn ghost" data-act="close">Batal</button><button class="btn bp" id="pfok">Simpan</button></div>`);
    $('#pfok').onclick=async()=>{try{await SBX.api('/rest/v1/profiles?id=eq.'+me.uid,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('#pfn').value.trim()||name,bio:$('#pfb').value.trim()||null})});await SBX.loadProfile();closeSheet();renderAcc()}catch(e){toast(e.message)}}};
-  if($('#subreq'))myRequests().then(r=>{const o=r.find(x=>x.kind=='langganan'&&x.status=='baru');if(o&&$('#subreq'))$('#subreq').innerHTML=`<p style="color:var(--yel)">⏳ Permohonan dihantar ${ago(o.created_at)}. Admin akan menyemaknya — anda akan menerima notifikasi.</p>`});
+  if($('#subreq'))myRequests().then(r=>{const o=r.find(x=>x.kind=='langganan'&&x.status=='baru');if(o&&$('#subreq'))$('#subreq').innerHTML=`<p style="color:var(--yel)">⏳ Permohonan dihantar ${ago(o.created_at)}. Admin akan membalas.</p><button class="btn ghost" style="width:100%" data-act="reqsub">💬 Buka chat dengan admin</button>`});
   $$('[data-pt]').forEach(x=>x.onclick=()=>{S.ptab=x.dataset.pt;renderAcc()})}
  const box=$('#plist');if(!online()){box.innerHTML='<div class="empty">Perlukan internet.</div>';return}
  try{if(self&&tab=='songs'){const rows=await SBX.api('/rest/v1/songs?uploaded_by=eq.'+me.uid+'&select=id,title,artist,status,audio_path,created_at&order=created_at.desc');const L={pending:'Menunggu kelulusan',approved:'Diluluskan',rejected:'Ditolak'};
@@ -1408,7 +1423,7 @@ let lastMB='';function mediaBridge(){const s=cur();if(!AND||!AND.mediaState)retu
 window.gfmMedia=c=>{if(c=='play'){if(au.paused)toggle()}else if(c=='pause'){if(!au.paused)au.pause()}else if(c=='next')next(false);else if(c=='prev')prev()};
 
 /* ================= NOTIFIKASI ================= */
-const NIC={like:'❤️',join:'👥',song_status:'🎵',new_song:'🎶',admin:'📢',info:'🔔'};
+const NIC={chat:'💬',admin_chat:'📨',like:'❤️',join:'👥',song_status:'🎵',new_song:'🎶',admin:'📢',info:'🔔'};
 let NOTIFS=[];const nSeen=()=>{try{return +localStorage.getItem('gfm-nseen')||0}catch(e){return 0}};
 async function loadNotifs(){if(!online())return;const uid=SBX.ses?.uid;
  try{NOTIFS=await SBX.api('/rest/v1/notifications?select=*&order=id.desc&limit=50&'+(uid?'or=(user_id.is.null,user_id.eq.'+uid+')':'user_id=is.null'))||[]}catch(e){return}
@@ -1421,7 +1436,7 @@ async function renderNotifs(){renderNotifList();await loadNotifs();renderNotifLi
   $('#bdg').hidden=true},1500)}
 async function openNotifData(d){try{d=typeof d=='string'?JSON.parse(d):d}catch(e){d={}}d=d||{};
  if(d.perf_id){try{const [p]=await SBX.api('/rest/v1/performances?select=*,parent:parent_id(user_name)&id=eq.'+d.perf_id);if(p){S.perfs[p.id]=p;openPerf(p.id);return}}catch(e){}toast('Persembahan tidak dijumpai')}
- else if(d.song_id){const s=song('o:'+d.song_id);if(s){playId(s.id);return}S.mode={type:'new'};go('browse')}else go('notifs')}
+ else if(d.admin_request_id){location.href='admin.html#chat-'+d.admin_request_id;return}else if(d.request_id){openThread(+d.request_id);return}else if(d.song_id){const s=song('o:'+d.song_id);if(s){playId(s.id);return}S.mode={type:'new'};go('browse')}else go('notifs')}
 window.gfmOpenNotif=d=>openNotifData(d);
 $('#nlist').addEventListener('click',e=>{const b=e.target.closest('[data-nt]');if(!b)return;const n=NOTIFS.find(x=>x.id==b.dataset.nt);if(n)openNotifData(n.data)});
 setInterval(()=>{if(document.visibilityState=='visible')loadNotifs()},60000);
@@ -1441,6 +1456,37 @@ async function whatsNew(force){let L=[];try{L=await (await fetch('changelog.json
 $('#swhat').onclick=()=>whatsNew(true);$('#nwhat').onclick=()=>whatsNew(true);
 
 async function myRequests(){if(!SBX.ses||!online())return[];try{return await SBX.api('/rest/v1/requests?select=*&user_id=eq.'+SBX.ses.uid+'&order=id.desc&limit=10')||[]}catch(e){return[]}}
+/* ================= CHAT DENGAN ADMIN ================= */
+const KINDN={langganan:'⭐ Langganan',bantuan:'🛟 Bantuan',lain:'💬 Cadangan'};let chatTimer=null,chatRows=[];
+function newThread(kind){const sub=kind=='langganan';
+ sheet(`<h3>${sub?'⭐ Mohon Langganan':'✉️ Mesej baharu kepada Admin'}</h3><p>Admin akan membalas di sini — anda juga menerima notifikasi 🔔.</p>
+ ${sub?'':'<select class="fld" id="rqk"><option value="bantuan">Bantuan / masalah app</option><option value="langganan">Langganan</option><option value="lain">Cadangan / lain-lain</option></select>'}
+ <textarea class="fld" id="rqm" maxlength="1000" style="height:110px;padding-top:10px" placeholder="${sub?'Contoh: Saya mahu langganan 1 bulan…':'Tulis mesej anda…'}"></textarea>
+ <div class="row2"><button class="btn ghost" data-act="close">Batal</button><button class="btn bp" id="rqok">Hantar</button></div>`);
+ $('#rqok').onclick=async()=>{const k=sub?'langganan':$('#rqk').value,m=$('#rqm').value.trim()||(sub?'Saya mahu memohon langganan.':'');if(!m)return toast('Tulis mesej dahulu');
+  try{const [r]=await SBX.api('/rest/v1/requests',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({kind:k,user_id:SBX.ses.uid})});
+   await SBX.api('/rest/v1/request_messages',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({request_id:r.id,body:m,sender:SBX.ses.uid})});closeSheet();toast('✓ Dihantar kepada admin');openThread(r.id)}
+  catch(e){if(/duplicate|unique/i.test(e.message)){const o=(await myRequests()).find(x=>x.kind=='langganan'&&x.status=='baru');closeSheet();if(o)openThread(o.id)}else toast(e.message)}}}
+function openThread(id){S.chatId=id;if(S.page=='chat')renderChat();else go('chat')}
+async function renderChat(){clearInterval(chatTimer);const L=$('#chlist'),T=$('#chthread');
+ if(!SBX.ses){L.style.display='block';T.style.display='none';L.innerHTML='<div class="empty">Log masuk untuk menghubungi admin.</div>';return}
+ if(!S.chatId){L.style.display='block';T.style.display='none';$('#chtitle').textContent='Hubungi Admin';$('#chnew').style.visibility='visible';
+  L.innerHTML='<div class="empty">Memuatkan…</div>';const rows=await myRequests();
+  L.innerHTML=(rows.length?rows.map(r=>`<button class="thr${r.unread_user?' un':''}" data-thr="${r.id}"><span class="ic">${(KINDN[r.kind]||'💬').split(' ')[0]}</span><span style="flex:1;min-width:0"><b>${esc(KINDN[r.kind]||r.kind)}${r.unread_user?' · <span style="color:var(--pri2)">balasan baharu</span>':''}</b><small>${r.status=='baru'?'Terbuka':r.status=='selesai'?'Selesai':'Ditutup'} · ${ago(r.last_msg_at||r.created_at)}</small></span><svg class="i" style="width:18px;color:var(--mut)"><use href="#chev"/></svg></button>`).join(''):'<div class="empty">Belum ada perbualan.<br>Tekan + untuk menghantar mesej kepada admin.</div>')+'<div style="padding:6px 14px 14px"><button class="btn bp" style="width:100%" id="chnew2">+ Mesej baharu kepada Admin</button></div>';
+  $('#chnew2').onclick=()=>newThread('bantuan');$$('[data-thr]').forEach(b=>b.onclick=()=>openThread(+b.dataset.thr));return}
+ L.style.display='none';T.style.display='flex';$('#chnew').style.visibility='hidden';
+ const load=async()=>{let rows;try{rows=await SBX.api('/rest/v1/request_messages?select=*&request_id=eq.'+S.chatId+'&order=id.asc')}catch(e){return}
+  const req=(await myRequests()).find(r=>r.id==S.chatId);$('#chtitle').textContent=req?(KINDN[req.kind]||'Admin'):'Admin';
+  if(rows.length===chatRows.length&&rows.at(-1)?.id===chatRows.at(-1)?.id)return;chatRows=rows;const box=$('#chmsgs');
+  box.innerHTML=rows.map(m=>`<div class="bub ${m.from_admin?'ad':'me'}">${m.from_admin?'<b style="font:600 12px Barlow;color:var(--pri2)">Admin GEMINIFM</b><br>':''}${esc(m.body)}<small>${ago(m.created_at)}</small></div>`).join('')+(req&&req.status!='baru'?`<div class="cst">${req.status=='selesai'?'✅ Perbualan ditandakan selesai oleh admin':'Perbualan ditutup'} — anda masih boleh menghantar mesej.</div>`:'');
+  box.scrollTop=box.scrollHeight;if(req&&req.unread_user)SBX.api('/rest/v1/requests?id=eq.'+req.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({unread_user:false})}).catch(()=>{})};
+ chatRows=[];$('#chmsgs').innerHTML='<div class="empty">Memuatkan…</div>';await load();chatTimer=setInterval(()=>{if(S.page=='chat'&&S.chatId&&document.visibilityState=='visible')load();else clearInterval(chatTimer)},5000)}
+$('#chsend').onclick=async()=>{const v=$('#chin').value.trim();if(!v||!S.chatId)return;$('#chsend').disabled=true;
+ try{await SBX.api('/rest/v1/request_messages',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({request_id:S.chatId,body:v,sender:SBX.ses.uid})});$('#chin').value='';chatRows=[];renderChat()}catch(e){toast(e.message)}finally{$('#chsend').disabled=false}};
+$('#chin').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(120,e.target.scrollHeight)+'px'});
+$('#chback').onclick=()=>{clearInterval(chatTimer);if(S.chatId){S.chatId=null;renderChat()}else back()};
+$('#chnew').onclick=()=>newThread('bantuan');
+
 /* ================= TETAPAN DARI ADMIN ================= */
 function applyCfg(c){if(!c)return;if(Array.isArray(c.slides)&&c.slides.some(x=>x&&x[0]))SLIDES=c.slides.filter(x=>x&&x[0]);if(c.contact_email)ADMIN_EMAIL=c.contact_email;
  const a=c.announcement,box=$('#annc');let dis='';try{dis=localStorage.getItem('gfm-annc-x')||''}catch(e){}
