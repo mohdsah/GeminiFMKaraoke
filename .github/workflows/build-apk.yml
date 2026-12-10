@@ -16,7 +16,7 @@ jobs:
           mkdir -p app/src/main/assets/fonts /tmp/fonts && cd /tmp/fonts
           for p in russo-one kaushan-script barlow-condensed barlow; do
             npm pack @fontsource/$p --silent
-            tar xzf fontsource-$p-*.tgz
+            tar xzf fontsource-$p-[0-9]*.tgz
             cp package/files/$p-latin-*-normal.woff2 $GITHUB_WORKSPACE/app/src/main/assets/fonts/ || true
             rm -rf package
           done
