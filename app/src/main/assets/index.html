@@ -1095,8 +1095,8 @@ function renderUp(){const b=$('#upbody'),p=SBX.prof;
  <div class="ucard"><h3><i>2</i>Lirik lagu</h3><p class="hint">Tampal lirik di bawah (satu baris = satu baris karaoke), atau pilih fail teks / PDF / LRC.</p>
   <button class="pickf" style="width:100%;margin:8px 0" id="ulyrB"><svg class="i"><use href="#lyr"/></svg><span id="ulN">Pilih fail .txt / .pdf / .lrc…</span></button>
   <textarea class="lyt" id="ulyr" placeholder="Baris pertama lirik&#10;Baris kedua lirik&#10;…"></textarea>
-  <div style="margin-top:10px;padding:10px;border-radius:12px;background:rgba(63,216,255,.08);border:1px solid rgba(63,216,255,.3)"><b style="font:700 16px 'Barlow Condensed',sans-serif">✨ Tiada lirik? Kesan automatik dari lagu</b><p class="hint" style="margin:4px 0 8px">App akan "mendengar" suara penyanyi dan menulis lirik berserta masanya — terus dalam telefon, tanpa daftar. Kali pertama memuat turun model ~80 MB (guna Wi-Fi). Lagu 4 minit mungkin ambil beberapa minit. Hanya untuk lagu <b>asal yang ada vokal</b> (bukan minus one). Semak ejaan selepas itu.</p>
-  <div class="u2"><select class="fsel" id="ulang"><option value="">Bahasa: Auto</option><option value="ms">Melayu</option><option value="en">Inggeris</option><option value="id">Indonesia</option><option value="zh">Mandarin</option><option value="ko">Korean</option></select><button class="btn" style="background:linear-gradient(180deg,#3fd8ff,#1b8fd8);color:#032033;min-height:50px" id="utrans">Kesan Lirik</button></div><div class="pbar" id="utpb" hidden><i style="width:30%"></i></div><p class="hint" id="utst"></p></div></div>
+  <div style="margin-top:10px;padding:10px;border-radius:12px;background:rgba(63,216,255,.08);border:1px solid rgba(63,216,255,.3)"><b style="font:700 16px 'Barlow Condensed',sans-serif">✨ Kesan / selaraskan lirik automatik</b><p class="hint" style="margin:4px 0 0;color:#7cf0a0">💡 Terbaik: tampal lirik yang betul dahulu, kemudian tekan Kesan Lirik — app hanya ambil <b>masa</b> dari lagu, ejaan anda kekal.</p><p class="hint" style="margin:4px 0 8px">App akan "mendengar" suara penyanyi dan menulis lirik berserta masanya — terus dalam telefon, tanpa daftar. Kali pertama memuat turun model ~80 MB (guna Wi-Fi). Lagu 4 minit mungkin ambil beberapa minit. Hanya untuk lagu <b>asal yang ada vokal</b> (bukan minus one). Semak ejaan selepas itu.</p>
+  <div class="u2"><select class="fsel" id="ulang"><option value="ms" selected>Bahasa: Melayu</option><option value="">Auto (kesan sendiri)</option><option value="en">Inggeris</option><option value="id">Indonesia</option><option value="zh">Mandarin</option><option value="ko">Korean</option></select><button class="btn" style="background:linear-gradient(180deg,#3fd8ff,#1b8fd8);color:#032033;min-height:50px" id="utrans">Kesan Lirik</button></div><div class="pbar" id="utpb" hidden><i style="width:30%"></i></div><p class="hint" id="utst"></p></div></div>
  <div class="ucard"><h3><i>3</i>Maklumat lagu</h3><label class="l" for="uti">Tajuk</label><input class="fld2" id="uti" maxlength="120"><label class="l" for="uar">Penyanyi</label><input class="fld2" id="uar" maxlength="120">
   <div class="u2"><div><label class="l" for="uca">Kategori</label><select class="fsel" id="uca">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div><div><label class="l" for="uge">Genre</label><select class="fsel" id="uge">${['Pop','Rock','Balada','Dangdut','Dance','Jazz','Irama Malaysia','Hip Hop','R&B','Nasyid','Klasik'].map(g=>`<option>${esc(g)}</option>`).join('')}</select></div></div></div>
  <div class="ucard"><h3><i>4</i>Masa lirik (LRC automatik)</h3><label class="l">Jenis fail audio</label><div class="tabs" id="ukind" style="margin:0 0 10px"><button data-kind="vocal" class="on">Lagu asal (ada vokal)</button><button data-kind="karaoke">Karaoke / minus one</button></div><p class="hint" id="ukindh" style="margin:-4px 0 10px">App akan mengesan suara penyanyi untuk menetapkan masa setiap baris.</p><button class="btn bp" style="width:100%" id="uauto"><svg class="i"><use href="#eq"/></svg>Jana Masa Lirik Automatik</button><div class="pbar" id="uapb" hidden><i></i></div><p class="hint" id="uast"></p><div id="usync"></div></div>
@@ -1128,7 +1128,7 @@ self.onmessage=async e=>{const d=e.data;try{
  asrWorker=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})),{type:'module'});return asrWorker}
 async function audio16k(file){const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;const b=await new C(1,16000,16000).decodeAudioData(await file.arrayBuffer());
  const L=b.getChannelData(0),R=b.numberOfChannels>1?b.getChannelData(1):null,out=new Float32Array(L.length);for(let i=0;i<L.length;i++)out[i]=R?(L[i]+R[i])*.5:L[i];return out}
-function chunksToLines(chunks){const lines=[];(chunks||[]).forEach(c=>{let text=String(c.text||'').replace(/\s+/g,' ').trim();const s=c.timestamp?.[0];if(!text||s==null||/^[\[(♪].*[\])♪]$/.test(text))return;
+function chunksToLines(chunks){const lines=[];(chunks||[]).forEach(c=>{let text=String(c.text||'').replace(/\s+/g,' ').trim();const s=c.timestamp?.[0];if(!text||s==null||/^[\[(♪].*[\])♪]$/.test(text)||FAKE.test(text))return;
   const e=c.timestamp?.[1]??s+3,parts=[];while(text.length>60){let k=text.lastIndexOf(',',55);if(k<20)k=text.lastIndexOf(' ',45);if(k<20)break;parts.push(text.slice(0,k+1).trim());text=text.slice(k+1).trim()}parts.push(text);
   const tot=parts.reduce((a,p)=>a+p.length,0)||1;let acc=0;parts.forEach(p=>{lines.push({t:+(s+Math.max(.5,e-s)*acc/tot).toFixed(2),text:p});acc+=p.length})});
  const out=[];lines.forEach(l=>{if(!out.length||out[out.length-1].text.toLowerCase()!=l.text.toLowerCase()||l.t-out[out.length-1].t>8)out.push(l)});return out}
@@ -1141,18 +1141,47 @@ async function transcribeLocal(st,setBar){st.textContent='Menyediakan audio…';
    if(m.type=='error'){clearInterval(tick);rej(new Error(m.message))}};
   w.onerror=e=>{clearInterval(tick);asrWorker=null;rej(new Error(e.message||'Pengesan gagal dimuatkan (perlukan internet kali pertama)'))};
   const lg=$('#ulang').value;w.postMessage({audio,language:LANGN[lg]||null},[audio.buffer])})}
+const FAKE=/^(song lyrics?|song language|lirik lagu|lyrics?|terima kasih( kerana menonton| sudah menonton)?|thank you( (so much )?for watching)?|thanks for watching|please subscribe|subscribe|sub(s|titles?)( by)?.*|music|muzik|instrumental|♪+|\.+|-+)[.!…]*$/i;
+const normW=x=>String(x).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim();
+function dice(a,b){a=a.replace(/ /g,'');b=b.replace(/ /g,'');if(a.length<2||b.length<2)return a==b?1:0;const m=new Map();for(let i=0;i<a.length-1;i++){const g=a.slice(i,i+2);m.set(g,(m.get(g)||0)+1)}let n=0;for(let i=0;i<b.length-1;i++){const g=b.slice(i,i+2),c=m.get(g);if(c){n++;m.set(g,c-1)}}return 2*n/(a.length+b.length-2)}
+function wordsFromLines(lines){const W=[];lines.forEach((l,i)=>{const ws=normW(l.text).split(' ').filter(Boolean),e=lines[i+1]?.t??l.t+4;ws.forEach((w,k)=>W.push({w,t:l.t+(e-l.t)*.85*k/Math.max(1,ws.length)}))});return W}
+/* Selaraskan lirik yang ditampal pengguna dengan perkataan bermasa dari lagu */
+function alignLyrics(user,words){const W=words.map(x=>({w:normW(x.w),t:+x.t})).filter(x=>x.w);if(W.length<4)return null;
+ const out=user.map(l=>({text:l.text,t:null}));let p=0,prev=-1;
+ out.forEach(l=>{const lw=normW(l.text).split(' ').filter(Boolean);if(!lw.length)return;const k=Math.min(7,lw.length),key=lw.slice(0,k).join(' ');let best=0,bj=-1;
+  for(let j=p;j<Math.min(W.length,p+120);j++){if(W[j].t<=prev+.3)continue;const sc=dice(key,W.slice(j,j+k).map(x=>x.w).join(' '))*.8+dice(lw[0],W[j].w)*.2-(j-p)*.0015;if(sc>best){best=sc;bj=j}}
+  if(bj>=0&&best>=.45){l.t=W[bj].t;prev=l.t;p=bj+Math.max(1,Math.round(lw.length*.85))}});
+ const known=out.map((l,i)=>l.t!=null?i:-1).filter(i=>i>=0);if(known.length<Math.max(2,out.length*.25))return null;
+ const len=i=>Math.max(4,out[i].text.length);
+ // kadar nyanyian (saat per huruf) dari pasangan baris berturutan tanpa jeda muzik panjang
+ const rs=[];for(let q=1;q<known.length;q++){const a=known[q-1],b=known[q];let c=0;for(let i=a;i<b;i++)c+=len(i);const r=(out[b].t-out[a].t)/c;if(out[b].t-out[a].t<(b-a)*9)rs.push(r)}
+ rs.sort((x,y)=>x-y);const rate=Math.min(.35,Math.max(.06,rs.length?rs[rs.length>>1]:.14));
+ for(let q=0;q<=known.length;q++){const a=q?known[q-1]:-1,b=q<known.length?known[q]:out.length;if(b-a<=1)continue;
+  if(a<0){for(let i=b-1;i>=0;i--)out[i].t=Math.max(0,out[i+1].t-len(i)*rate);continue}
+  for(let i=a+1;i<b;i++){let t=out[i-1].t+len(i-1)*rate;if(b<out.length)t=Math.min(t,out[b].t-(b-i)*1.2);out[i].t=Math.max(out[i-1].t+.4,t)}}
+ return{lines:out.map(l=>({t:+l.t.toFixed(2),text:l.text})),matched:known.length}}
+/* Fail suara sahaja: tengah stereo (suara penyanyi), 150–5000 Hz, mono 16 kHz */
+async function vocalWav(file){const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;const src=await new C(2,16000,16000).decodeAudioData(await file.arrayBuffer());
+ const ctx=new C(1,src.length,16000),bs=ctx.createBufferSource();bs.buffer=src;const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=150;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5000;
+ const pk=ctx.createBiquadFilter();pk.type='peaking';pk.frequency.value=2500;pk.gain.value=4;pk.Q.value=.9;const cp=ctx.createDynamicsCompressor();
+ bs.connect(hp);hp.connect(lp);lp.connect(pk);pk.connect(cp);cp.connect(ctx.destination);bs.start();return new File([wav(await ctx.startRendering())],'vokal.wav',{type:'audio/wav'})}
 async function transcribe(){const st=$('#utst');if(!U.file)return toast('Pilih fail MP3 dahulu (langkah 1)');
  const b=$('#utrans');b.disabled=true;$('#utpb').hidden=false;const bar=x=>$('#utpb i').style.width=Math.round(x*100)+'%';bar(.05);
- let lines=null,lang=null,how='';
- try{
-  if(U.file.size<=25*1048576){st.textContent='Menghantar lagu ke pelayan…';
-   try{const fd=new FormData();fd.append('file',U.file,U.file.name);if($('#ulang').value)fd.append('language',$('#ulang').value);
+ const typed=$('#ulyr').value.trim(),userMode=typed&&typed!==U.asrText,user=userMode?cleanLyrics(typed).lines:[];
+ let lines=null,words=null,lang=null,how='';
+ try{st.textContent='Mengasingkan suara penyanyi…';let up;try{up=await vocalWav(U.file)}catch(e){up=U.file}bar(.15);
+  if(up.size<=25*1048576){st.textContent='Menghantar suara ke pelayan & mendengar lagu… (10–60 saat)';
+   try{const fd=new FormData();fd.append('file',up,up.name);if($('#ulang').value)fd.append('language',$('#ulang').value);
     const r=await fetch(SBX.url+'/functions/v1/transcribe',{method:'POST',headers:{apikey:SBX.key,Authorization:'Bearer '+(await SBX.token())},body:fd}),j=await r.json().catch(()=>({}));
-    if(r.ok){lines=j.lines;lang=j.language;how='pelayan'}else if(r.status==403)throw new Error(j.error);}catch(e){if(/pelanggan/.test(e.message))throw e}}
+    if(r.ok){lines=j.lines;words=j.words;lang=j.language;how='pelayan'}else if(r.status==403)throw new Error(j.error)}catch(e){if(/pelanggan/.test(e.message))throw e}}
   if(!lines){lines=await transcribeLocal(st,bar);how='telefon'}
+  lines=(lines||[]).filter(l=>!FAKE.test(l.text.trim()));bar(.95);
+  if(userMode&&user.length>=2){const al=alignLyrics(user,words&&words.length?words:wordsFromLines(lines));
+   if(al){U.lines=al.lines;U.synced=true;U.tap=0;renderSync();bar(1);st.innerHTML=`✓ Lirik anda diselaraskan dengan lagu (${al.matched}/${user.length} baris dipadankan terus, selebihnya dianggar) · ${how}. Semak dengan <b>Pratonton</b>.`;$('#uast').textContent='Betulkan baris yang lari dengan TAP atau −/+.';return}
+   st.textContent='Lirik anda tidak dapat dipadankan dengan suara dalam lagu — guna hasil pengesanan di bawah, atau guna TAP.'}
   if(!lines.length)throw new Error('Tiada suara nyanyian dikesan. Jika ini fail karaoke/minus one, tampal lirik dan guna TAP.');
-  U.lines=lines.map(l=>({t:Math.max(0,l.t),text:l.text}));U.synced=true;U.tap=0;$('#ulyr').value=U.lines.map(l=>l.text).join('\n');renderSync();bar(1);
-  st.innerHTML='✓ '+U.lines.length+' baris dikesan'+(lang?' ('+esc(lang)+')':'')+' · diproses di '+how+'. <b>Semak ejaan</b> dalam kotak lirik, dan semak masa dengan Pratonton di langkah 4.';$('#uast').textContent='Masa diambil dari lagu. Betulkan baris yang lari dengan TAP atau −/+.'}
+  U.lines=lines.map(l=>({t:Math.max(0,l.t),text:l.text}));U.synced=true;U.tap=0;U.asrText=U.lines.map(l=>l.text).join('\n');$('#ulyr').value=U.asrText;renderSync();bar(1);
+  st.innerHTML='✓ '+U.lines.length+' baris dikesan'+(lang?' ('+esc(lang)+')':'')+' · '+how+'. <b>Betulkan ejaan</b> dalam kotak lirik (masa kekal), atau tampal lirik betul dan tekan Kesan Lirik sekali lagi untuk diselaraskan.';$('#uast').textContent='Masa diambil dari lagu. Betulkan baris yang lari dengan TAP atau −/+.'}
  catch(e){st.textContent='Gagal: '+e.message}finally{setTimeout(()=>$('#utpb').hidden=true,800);b.disabled=false}}
 async function runAuto(){if(U.busy)return;if(!U.file)return toast('Pilih fail MP3 dahulu');const c=cleanLyrics($('#ulyr').value);if(c.lines.length<2)return toast('Masukkan lirik dahulu');
  U.busy=true;$('#uapb').hidden=false;const pb=$('#uapb i');
@@ -1318,7 +1347,7 @@ applyTheme();i18n();
 $('#vocr').style.setProperty('--v','100%');
 updAccUI();
 (async()=>{await loadLocal();if(SBX.ses&&online())await SBX.loadProfile().catch(()=>{});updAccUI();fetchCatalog();await renderDemos();S.ready=true;if(location.hash=='#upload'){S.stack=['settings'];go(SBX.ses?'upload':'auth')}})();
-window.__gfm={autoTime,cleanLyrics,pdfText,DEMOS,S,render,wav,chunksToLines,audio16k};
+window.__gfm={autoTime,cleanLyrics,pdfText,DEMOS,S,render,wav,chunksToLines,audio16k,alignLyrics,vocalWav};
 requestAnimationFrame(tick);
 }
 </script>
