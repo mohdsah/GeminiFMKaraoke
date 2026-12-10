@@ -34,7 +34,7 @@ textarea{min-height:120px;font:14px/1.4 ui-monospace,monospace;resize:vertical}
 .bp{background:linear-gradient(180deg,var(--pri2),var(--pri))}.ghost{background:var(--card2);border:1px solid var(--line)}.bg{background:linear-gradient(180deg,#3be26a,#16a34a);color:#062a12}.br{background:linear-gradient(180deg,#ff3550,#d8102e)}.by{background:linear-gradient(180deg,#ffe46b,#ffb800);color:#1a0638}
 .btn:disabled{opacity:.5}
 .msg{padding:10px 12px;border-radius:12px;font-size:14px;margin-top:10px;display:none}.msg.on{display:block}.msg.err{background:rgba(255,59,92,.15);color:#ff8aa0}.msg.ok{background:rgba(59,226,106,.15);color:#7cf0a0}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-bottom:12px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
 .stat b{display:block;font:700 26px "Barlow Condensed",sans-serif;color:var(--yel);font-variant-numeric:tabular-nums}.stat span{font-size:12.5px;color:var(--mut)}.stat small{display:block;color:var(--ok);font-size:11.5px}
 .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px;padding-bottom:2px}
@@ -79,6 +79,7 @@ pre{white-space:pre-wrap;max-height:180px;overflow:auto;background:var(--card2);
  <section id="panel" hidden>
   <div class="tabs" id="tabs">
    <button data-tab="dash" class="on">📊 Dashboard</button>
+   <button data-tab="req">📨 Permohonan<em id="rc" hidden></em></button>
    <button data-tab="pend">⏳ Menunggu<em id="pc" hidden></em></button>
    <button data-tab="songs">🎵 Lagu</button>
    <button data-tab="perfs">🎤 Persembahan</button>
@@ -87,6 +88,7 @@ pre{white-space:pre-wrap;max-height:180px;overflow:auto;background:var(--card2);
    <button data-tab="config">⚙️ Tetapan App</button>
   </div>
   <div id="tdash"></div>
+  <div id="treq" hidden></div>
   <div id="tpend" hidden></div>
   <div id="tsongs" hidden><input id="q" type="search" placeholder="Cari tajuk atau penyanyi..." autocomplete="off"><div class="card" style="margin-top:10px;padding:4px 14px" id="list"></div><button class="btn bp" id="toUpload">+ Muat Naik Lagu (MP3 + lirik → LRC automatik)</button></div>
   <div id="tperfs" hidden><input id="pq" type="search" placeholder="Cari lagu, nama atau kapsyen..." autocomplete="off"><div class="card" style="margin-top:10px;padding:4px 14px" id="plist"></div></div>
@@ -101,13 +103,13 @@ pre{white-space:pre-wrap;max-height:180px;overflow:auto;background:var(--card2);
 <script src="sb.js"></script>
 <script>
 {
-const CATS=['Melayu','Inggeris','Mandarin','Indonesia','Korean','Lain-lain'];
+const CATS=['Melayu','Inggeris','Sabah','Indonesia','Korean','Lain-lain'];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t|0);return String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
 const dt=d=>d?new Date(d).toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'}):'-';
 const api=SBX.api,J={'Content-Type':'application/json'},JR={'Content-Type':'application/json',Prefer:'return=representation'};
-let songs=[],users=[],perfs=[],cfg={},tab='dash';
+let songs=[],users=[],perfs=[],reqs=[],cfg={},tab='dash';
 function msg(id,text,ok){const m=$(id);if(!m)return toast(text);m.textContent=text;m.className='msg on '+(ok?'ok':'err')}
 let tt;function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2500)}
 const close=()=>{$('#dlg').classList.remove('on');$('#dlgc').innerHTML=''};
@@ -122,17 +124,17 @@ function confirm2(btn,label,fn){if(btn.dataset.sure!='1'){btn.dataset.sure='1';b
 $('#lform').onsubmit=async e=>{e.preventDefault();$('#lbtn').disabled=true;try{await SBX.signIn($('#em').value.trim(),$('#pw').value);await enter()}catch(err){msg('#lmsg',err.message)}finally{$('#lbtn').disabled=false}};
 async function enter(){const p=await SBX.loadProfile();if(!p?.admin){msg('#lmsg','Akaun '+(SBX.ses?.email||'')+' bukan admin.');return}
  $('#login').hidden=true;$('#panel').hidden=false;$('#logout').style.visibility='visible';await loadAll()}
-async function loadAll(){const [s,u,p,c]=await Promise.all([api('/rest/v1/songs?select=*,profiles(name,email)&order=created_at.desc'),api('/rest/v1/rpc/admin_users',{method:'POST',headers:J,body:'{}'}),api('/rest/v1/performances?select=*,parent:parent_id(user_name)&order=created_at.desc&limit=200'),api('/rest/v1/app_config?select=*')]);
+async function loadAll(){reqs=await api('/rest/v1/requests?select=*&order=id.desc&limit=200').catch(()=>[]);const [s,u,p,c]=await Promise.all([api('/rest/v1/songs?select=*,profiles(name,email)&order=created_at.desc'),api('/rest/v1/rpc/admin_users',{method:'POST',headers:J,body:'{}'}),api('/rest/v1/performances?select=*,parent:parent_id(user_name)&order=created_at.desc&limit=200'),api('/rest/v1/app_config?select=*')]);
  songs=s;users=u;perfs=p;cfg={};c.forEach(x=>cfg[x.key]=x.value);render()}
 function render(){const pend=songs.filter(s=>s.status=='pending');$('#pc').hidden=!pend.length;$('#pc').textContent=pend.length;
- $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==tab));['dash','pend','songs','perfs','users','notif','config'].forEach(k=>$('#t'+k).hidden=k!=tab);
- ({dash:renderDash,pend:()=>renderPend(pend),songs:renderSongs,perfs:renderPerfs,users:renderUsers,notif:renderNotif,config:renderConfig})[tab]()}
+ $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==tab));['dash','req','pend','songs','perfs','users','notif','config'].forEach(k=>$('#t'+k).hidden=k!=tab);$('#rc').hidden=!reqs.filter(r=>r.status=='baru').length;$('#rc').textContent=reqs.filter(r=>r.status=='baru').length;
+ ({req:renderReq,dash:renderDash,pend:()=>renderPend(pend),songs:renderSongs,perfs:renderPerfs,users:renderUsers,notif:renderNotif,config:renderConfig})[tab]()}
 $$('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
 
 /* ---- DASHBOARD ---- */
 async function renderDash(){const box=$('#tdash');let st={};try{st=await api('/rest/v1/rpc/admin_stats',{method:'POST',headers:J,body:'{}'})}catch(e){}
  const tile=(v,l,s)=>`<div class="stat"><b>${v??0}</b><span>${l}</span>${s?`<small>${s}</small>`:''}</div>`;
- box.innerHTML=`<div class="stats">${tile(st.users,'Pengguna','+'+(st.users_7d||0)+' minggu ini')}${tile(st.subs,'Pelanggan')}${tile(st.banned,'Disekat')}${tile(st.songs,'Lagu aktif')}${tile(st.pending,'Menunggu')}${tile(st.song_plays,'Kali lagu dimain')}${tile(st.perfs,'Persembahan','+'+(st.perfs_7d||0)+' minggu ini')}${tile(st.perf_plays,'Kali didengar')}${tile(st.likes,'♥ Suka')}</div>
+ box.innerHTML=`<div class="stats">${tile(reqs.filter(r=>r.status=='baru').length,'Permohonan baru')}${tile(st.users,'Pengguna','+'+(st.users_7d||0)+' minggu ini')}${tile(st.subs,'Pelanggan')}${tile(st.banned,'Disekat')}${tile(st.songs,'Lagu aktif')}${tile(st.pending,'Menunggu')}${tile(st.song_plays,'Kali lagu dimain')}${tile(st.perfs,'Persembahan','+'+(st.perfs_7d||0)+' minggu ini')}${tile(st.perf_plays,'Kali didengar')}${tile(st.likes,'♥ Suka')}</div>
  <div class="card"><h2>Persembahan terkini</h2>${perfs.slice(0,5).map(p=>`<div class="row"><div class="m"><b>${esc(p.song_title)}</b><small>${esc(p.user_name)} · ${esc(p.mode)} · ${dt(p.created_at)}</small></div><button class="sm" data-pplay="${p.id}">▶</button></div>`).join('')||'<div class="empty">Tiada lagi</div>'}</div>
  <div class="card"><h2>Pengguna baharu</h2>${users.slice(0,5).map(u=>`<div class="row"><div class="m"><b>${esc(u.name||'-')}</b><small>${esc(u.email)} · ${dt(u.created_at)}</small></div><button class="sm" data-user="${u.id}">Urus</button></div>`).join('')||'<div class="empty">Tiada lagi</div>'}</div>
  <button class="btn ghost" id="reload">↻ Muat semula semua data</button>`;
@@ -181,6 +183,21 @@ function userSheet(u){const me=u.id==SBX.ses?.uid;
  $('#uperfs').onclick=()=>{close();tab='perfs';$('#pq').value=u.name||'';render()};
  const ud=$('#udel');if(ud)ud.onclick=()=>confirm2(ud,'Tekan lagi — akaun & semua rakaman dipadam',async()=>{try{await api('/rest/v1/rpc/admin_delete_user',{method:'POST',headers:J,body:JSON.stringify({uid:u.id})});users=users.filter(x=>x!=u);perfs=perfs.filter(p=>p.user_id!=u.id);close();render();toast('Akaun dipadam')}catch(e){msg('#umsg',e.message)}})}
 
+/* ---- PERMOHONAN ---- */
+const KIND={langganan:'⭐ Langganan',bantuan:'🛟 Bantuan',lain:'💬 Lain-lain'};
+function renderReq(){const open=reqs.filter(r=>r.status=='baru'),done=reqs.filter(r=>r.status!='baru').slice(0,30),uN=id=>{const u=users.find(x=>x.id==id);return u?`${esc(u.name||'-')} · ${esc(u.email)}`:'Pengguna'};
+ const card=r=>`<div class="pend" style="${r.status=='baru'?'':'border-color:var(--line);opacity:.85'}"><b style="font:700 18px 'Barlow Condensed',sans-serif">${KIND[r.kind]||r.kind}</b> <span class="pill ${r.status=='baru'?'sub':r.status=='selesai'?'ok':'off'}">${r.status}</span><div class="note">${uN(r.user_id)} · ${dt(r.created_at)}</div>${r.message?`<p style="margin:8px 0;white-space:pre-wrap">${esc(r.message)}</p>`:'<p class="note">(tiada mesej)</p>'}${r.reply?`<p class="note">Balasan: ${esc(r.reply)}</p>`:''}
+  ${r.status=='baru'?`${r.kind=='langganan'?`<div class="three"><button class="btn bp" data-rsub="${r.id}" data-m="1">Aktif 1 bln</button><button class="btn bp" data-rsub="${r.id}" data-m="3">Aktif 3 bln</button><button class="btn bp" data-rsub="${r.id}" data-m="12">Aktif 1 thn</button></div>`:''}
+  <input id="rr${r.id}" placeholder="Tulis balasan (dihantar ke loceng 🔔 pengguna)" maxlength="600" style="margin-top:10px"><div class="three"><button class="btn ghost" data-rrep="${r.id}">Balas & selesai</button><button class="btn br" data-rno="${r.id}">Tolak</button><button class="btn ghost" data-ruser="${r.user_id}">Profil</button></div>`:''}</div>`;
+ $('#treq').innerHTML=(open.length?open.map(card).join(''):'<div class="card empty">Tiada permohonan baru. 🎉</div>')+(done.length?'<h3>Sudah diurus</h3>'+done.map(card).join(''):'')}
+async function handleReq(id,patch){try{const [r]=await api('/rest/v1/requests?id=eq.'+id,{method:'PATCH',headers:JR,body:JSON.stringify({...patch,handled_at:new Date().toISOString()})});Object.assign(reqs.find(x=>x.id==id),r);render();toast('Selesai — pengguna menerima notifikasi')}catch(e){toast(e.message)}}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.rsub){const r=reqs.find(x=>x.id==d.rsub),u=users.find(x=>x.id==r.user_id);if(!u)return toast('Pengguna tiada');const base=u.sub_until&&new Date(u.sub_until)>new Date()?new Date(u.sub_until):new Date();base.setMonth(base.getMonth()+ +d.m);
+  try{const [p]=await api('/rest/v1/profiles?id=eq.'+u.id,{method:'PATCH',headers:JR,body:JSON.stringify({sub_until:base.toISOString()})});Object.assign(u,p);await handleReq(r.id,{status:'selesai',reply:($('#rr'+r.id).value.trim()||'Langganan aktif hingga '+dt(base)+'. Selamat memuat naik lagu!')})}catch(err){toast(err.message)}}
+ if(d.rrep){const v=$('#rr'+d.rrep).value.trim();handleReq(+d.rrep,{status:'selesai',reply:v||'Terima kasih, mesej anda telah kami terima.'})}
+ if(d.rno){handleReq(+d.rno,{status:'ditolak',reply:$('#rr'+d.rno).value.trim()||null})}
+ if(d.ruser){userSheet(users.find(x=>x.id==d.ruser))}});
+
 /* ---- NOTIFIKASI ---- */
 async function sendNotif(target,title,body,msgId){if(!title.trim())return msg(msgId,'Isi tajuk.');
  try{await api('/rest/v1/notifications',{method:'POST',headers:{...J,Prefer:'return=minimal'},body:JSON.stringify({user_id:target||null,type:'admin',title:title.trim().slice(0,120),body:body.trim().slice(0,500)||null})});msg(msgId,target?'✓ Mesej dihantar':'✓ Pengumuman dihantar kepada semua pengguna',true);return true}catch(e){msg(msgId,e.message)}}
@@ -199,9 +216,9 @@ async function loadRecent(){try{const rows=await api('/rest/v1/notifications?sel
 function renderConfig(){const an=cfg.announcement||{on:false,text:''},sl=cfg.slides||[[],[],[]];
  $('#tconfig').innerHTML=`<div class="card"><h2>📢 Pengumuman di Home</h2><textarea id="cA" style="min-height:80px;font:15px Barlow,sans-serif" maxlength="240" placeholder="Contoh: Pertandingan karaoke bermula 1 Januari!">${esc(an.text||'')}</textarea><label class="sw"><input type="checkbox" id="cAon" ${an.on?'checked':''}> Papar pengumuman kepada semua pengguna</label></div>
  <div class="card"><h2>🖼️ Banner Home (3 slaid)</h2>${[0,1,2].map(i=>`<label>Slaid ${i+1}</label><div class="three"><input id="s${i}a" value="${esc(sl[i]?.[0]||'')}" placeholder="Baris 1" maxlength="20"><input id="s${i}b" value="${esc(sl[i]?.[1]||'')}" placeholder="Baris 2" maxlength="24"><input id="s${i}c" value="${esc(sl[i]?.[2]||'')}" placeholder="Baris kecil" maxlength="40"></div>`).join('')}</div>
- <div class="card"><h2>✉️ Emel hubungan</h2><p class="note">Dipaparkan kepada pengguna yang mahu melanggan.</p><input id="cE" type="email" value="${esc(cfg.contact_email||'')}"></div>
+ 
  <button class="btn bp" id="csave">Simpan Tetapan App</button><div class="msg" id="cmsg"></div><p class="note">Perubahan muncul dalam app pengguna bila mereka membuka app seterusnya.</p>`;
- $('#csave').onclick=async()=>{const vals={announcement:{on:$('#cAon').checked,text:$('#cA').value.trim()},slides:[0,1,2].map(i=>[$('#s'+i+'a').value.trim(),$('#s'+i+'b').value.trim(),$('#s'+i+'c').value.trim()]),contact_email:$('#cE').value.trim()||'geminifmr@gmail.com'};
+ $('#csave').onclick=async()=>{const vals={announcement:{on:$('#cAon').checked,text:$('#cA').value.trim()},slides:[0,1,2].map(i=>[$('#s'+i+'a').value.trim(),$('#s'+i+'b').value.trim(),$('#s'+i+'c').value.trim()])};
   try{await api('/rest/v1/app_config?on_conflict=key',{method:'POST',headers:{...J,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(Object.entries(vals).map(([key,value])=>({key,value,updated_at:new Date().toISOString()})))});Object.assign(cfg,vals);msg('#cmsg','✓ Tetapan disimpan',true)}catch(e){msg('#cmsg',e.message)}}}
 
 /* ---- tindakan umum ---- */

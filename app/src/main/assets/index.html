@@ -182,7 +182,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 14px}
 .cat{height:74px;border-radius:12px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 17px "Barlow Condensed",sans-serif;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
 .cat svg{width:40px;height:26px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
-.c1{background:linear-gradient(160deg,#2f6bff,#1238b0)}.c2{background:linear-gradient(160deg,#8b3bff,#4f12b0)}.c3{background:linear-gradient(160deg,#ff3b3b,#b00f1f)}.c4{background:linear-gradient(160deg,#c42b4a,#6b1030)}.c5{background:linear-gradient(160deg,#5b5bff,#2a1aa0)}.c6{background:linear-gradient(160deg,#18a8ff,#0b5bc0)}
+.c1{background:linear-gradient(160deg,#2f6bff,#1238b0)}.c2{background:linear-gradient(160deg,#8b3bff,#4f12b0)}.c3{background:linear-gradient(160deg,#3a8fd6,#1b2f86)}.c4{background:linear-gradient(160deg,#c42b4a,#6b1030)}.c5{background:linear-gradient(160deg,#5b5bff,#2a1aa0)}.c6{background:linear-gradient(160deg,#18a8ff,#0b5bc0)}
 .row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 14px 6px;scrollbar-width:none}
 .card{flex:0 0 31%;scroll-snap-align:start;text-align:left}
 .card .art{aspect-ratio:1.15;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
@@ -400,6 +400,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
   <button class="it" id="snot"><svg class="i"><use href="#bell"/></svg><span data-t="Notifikasi"></span><i class="sw"></i></button>
  </div>
  <div class="grp">
+  <button class="it" data-act="contact"><svg class="i"><use href="#help"/></svg><span>Hubungi Admin<small style="display:block;font:400 13px Barlow,sans-serif;color:var(--mut)">Bantuan, cadangan atau langganan</small></span><svg class="i" style="width:18px"><use href="#chev"/></svg></button>
   <button class="it" id="swhat"><svg class="i"><use href="#bell"/></svg><span>Apa yang baharu</span><svg class="i" style="width:18px"><use href="#chev"/></svg></button>
   <button class="it" data-go="about"><svg class="i"><use href="#info"/></svg><span data-t="Tentang Aplikasi"></span><svg class="i" style="width:18px"><use href="#chev"/></svg></button>
   <button class="it" id="sadmin"><svg class="i"><use href="#shield"/></svg><span><span data-t="Panel Admin"></span><small data-t="Urus koleksi lagu online"></small></span><svg class="i" style="width:18px"><use href="#chev"/></svg></button>
@@ -593,7 +594,7 @@ nav button.on{color:var(--pri2)}
 <script>
 {
 /* ================= CONFIG ================= */
-const CATS=['Melayu','Inggeris','Mandarin','Indonesia','Korean','Lain-lain'];
+const CATS=['Melayu','Inggeris','Sabah','Indonesia','Korean','Lain-lain'];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t|0);return String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
@@ -615,7 +616,7 @@ const DEMOS=[
 
 /* ================= STATE ================= */
 const S={loff:{},songs:[],queue:[],qi:-1,page:'splash',stack:[],mode:{type:'all'},q:'',cat:'',genre:'',pick:null,shuffle:false,repeat:0,vocal:1,vol:.9,
- set:{offline:false,ql:1,lang:'ms',tc:'ungu',notif:true},favs:[],hist:[],plays:{},pls:[{id:'p1',name:'Kegemaran Saya',songs:['d2','d1']}],plv:'queue',
+ set:{offline:false,ql:1,lang:'ms',tc:'ungu',notif:true},favs:[],hist:[],plays:{},pls:[{id:'p1',name:'Kegemaran Saya',songs:[]}],plv:'queue',
  eq:{on:true,preset:'Normal',g:[0,0,0,0,0],bass:0},mic:{on:false,vol:.7,echo:.2,monitor:false,clean:true},dl:{},dtab:'prog',ready:false};
 const LS='gfm2';
 try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v){Object.assign(S.set,v.set||{});['favs','hist','plays','pls','loff'].forEach(k=>v[k]&&(S[k]=v[k]));if(v.eq)Object.assign(S.eq,v.eq);if(v.mic)Object.assign(S.mic,{vol:v.mic.vol,echo:v.mic.echo,monitor:!!v.mic.monitor,clean:v.mic.clean!==false});if(typeof v.vol=='number')S.vol=v.vol}}catch(e){}
@@ -643,11 +644,11 @@ function art(s){
 }
 const flag={Melayu:'<svg viewBox="0 0 28 14">'+[...Array(14)].map((_,i)=>`<rect y="${i}" width="28" height="1" fill="${i%2?'#fff':'#cc0001'}"/>`).join('')+'<rect width="14" height="8" fill="#010066"/><circle cx="5" cy="4" r="2.6" fill="#fc0"/><circle cx="5.8" cy="4" r="2.2" fill="#010066"/><circle cx="10" cy="4" r="1.4" fill="#fc0"/></svg>',
  Inggeris:'<svg viewBox="0 0 28 14"><rect width="28" height="14" fill="#012169"/><path d="M0 0l28 14M28 0L0 14" stroke="#fff" stroke-width="3"/><path d="M0 0l28 14M28 0L0 14" stroke="#c8102e" stroke-width="1.2"/><path d="M14 0v14M0 7h28" stroke="#fff" stroke-width="4.5"/><path d="M14 0v14M0 7h28" stroke="#c8102e" stroke-width="2.5"/></svg>',
- Mandarin:'<svg viewBox="0 0 28 14"><rect width="28" height="14" fill="#de2910"/><path d="M5 1.5l1 3h3l-2.5 1.8 1 3L5 7.5 2.5 9.3l1-3L1 4.5h3z" fill="#ffde00"/><g fill="#ffde00"><circle cx="10.5" cy="1.8" r=".7"/><circle cx="12" cy="3.5" r=".7"/><circle cx="12" cy="6" r=".7"/><circle cx="10.5" cy="7.6" r=".7"/></g></svg>',
+ Sabah:'<svg viewBox="0 0 28 14"><rect width="28" height="14" fill="#cf1b2b"/><rect width="28" height="9.3" fill="#fff"/><rect width="28" height="4.6" fill="#4a90d9"/><rect width="11" height="9.3" fill="#1b2f86"/><path d="M1 8.3l2.6-3.1 1.4 1.2 2-3.2 1.7 2.3 1.3-.9V8.3z" fill="#8fc3f0"/></svg>',
  Indonesia:'<svg viewBox="0 0 28 14"><rect width="28" height="7" fill="#e70011"/><rect y="7" width="28" height="7" fill="#fff"/></svg>',
  Korean:'<svg viewBox="0 0 28 14"><rect width="28" height="14" fill="#fff"/><circle cx="14" cy="7" r="3.6" fill="#0047a0"/><path d="M10.4 7a3.6 3.6 0 0 1 7.2 0 1.8 1.8 0 0 1-3.6 0 1.8 1.8 0 0 0-3.6 0z" fill="#cd2e3a"/><g stroke="#000" stroke-width=".7"><path d="M5 3l2-1.5M5.5 3.7l2-1.5M6 4.4l2-1.5M20 11l2-1.5M20.5 11.7l2-1.5M21 12.4l2-1.5M5 11l2 1.5M5.5 10.3l2 1.5M20 3l2-1.5M20.5 3.7l2-1.5"/></g></svg>',
  'Lain-lain':'<svg viewBox="0 0 28 14"><rect width="28" height="14" fill="#0b5bc0"/><circle cx="14" cy="7" r="5.5" fill="none" stroke="#9fe0ff" stroke-width="1"/><path d="M8.5 7h11M14 1.5c2.4 2.5 2.4 8.5 0 11M14 1.5c-2.4 2.5-2.4 8.5 0 11" fill="none" stroke="#9fe0ff" stroke-width=".8"/></svg>'};
-const CATN={Melayu:'Melayu',Inggeris:'Inggeris',Mandarin:'Mandarin',Indonesia:'Indonesia',Korean:'Korean','Lain-lain':'Lain-lain'};
+const CATN={Melayu:'Melayu',Inggeris:'Inggeris',Sabah:'Sabah',Indonesia:'Indonesia',Korean:'Korean','Lain-lain':'Lain-lain'};
 
 /* ================= DEMO AUDIO SYNTHESIS ================= */
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};
@@ -881,7 +882,7 @@ function renderHome(){
  $('#car').innerHTML=SLIDES.map((s,i)=>`<div class="slide"><svg viewBox="0 0 320 172" preserveAspectRatio="xMidYMid slice"><rect width="320" height="172" fill="url(#gstage)"/><path d="M60 0L20 172h90z" fill="url(#gbeam)" opacity=".7"/><path d="M${170+i*20} 0L${130+i*20} 172h110z" fill="url(#gbeam)" opacity=".8"/><path d="M290 0L245 172h75z" fill="url(#gbeam)" opacity=".6"/><g fill="#fff"><circle cx="60" cy="6" r="5"/><circle cx="${170+i*20}" cy="6" r="6"/><circle cx="290" cy="6" r="5"/></g><g opacity=".3" fill="#ff7af0"><circle cx="40" cy="140" r="14"/><circle cx="300" cy="130" r="18"/></g><g transform="translate(250 70) rotate(18)"><ellipse rx="19" ry="24" fill="url(#chrome)"/><path d="M-16-8h32M-18 0h36M-16 8h32M0-23v46" stroke="#3a3d48" stroke-width="1.4" opacity=".7"/><rect x="-7" y="21" width="14" height="70" rx="6" fill="#2a2d38" stroke="#8d93a3"/></g><rect y="150" width="320" height="22" fill="#120430" opacity=".7"/></svg><div class="bt">${esc(t(s[0]))}<b>${esc(t(s[1]))}</b><i>${esc(t(s[2]))}</i></div></div>`).join('');
  $('#cdots').innerHTML=SLIDES.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
  $('#cats').innerHTML=CATS.map((c,i)=>`<button class="cat c${i+1}" data-go="browse" data-mode="cat" data-v="${c}">${flag[c]}<span>${esc(t(c))}</span></button>`).join('');
- $('#poprow').innerHTML=[...visible()].sort((a,b)=>plays(b)-plays(a)).slice(0,10).map(s=>`<button class="card" data-play="${esc(s.id)}"><div class="art">${art(s)}</div><b>${esc(s.title)}</b><small>${esc(s.artist)}</small></button>`).join('')}
+ const pop=[...visible()].sort((a,b)=>plays(b)-plays(a)).slice(0,10);$('#poprow').innerHTML=pop.length?'':`<div class="empty" style="width:100%;padding:18px 10px">${online()?'Koleksi lagu sedang disediakan. Lagu baharu akan muncul di sini.':'Tiada internet. Lagu yang dimuat turun ada di Profil → Muat Turun.'}</div>`;if(pop.length)$('#poprow').innerHTML=pop.map(s=>`<button class="card" data-play="${esc(s.id)}"><div class="art">${art(s)}</div><b>${esc(s.title)}</b><small>${esc(s.artist)}</small></button>`).join('')}
 $('#car').addEventListener('scroll',e=>{const i=Math.round(e.target.scrollLeft/e.target.clientWidth);$$('#cdots i').forEach((d,k)=>d.classList.toggle('on',k==i))},{passive:true});
 setInterval(()=>{const c=$('#car');if(S.page!='home'||!c.clientWidth)return;const i=(Math.round(c.scrollLeft/c.clientWidth)+1)%SLIDES.length;c.scrollTo({left:i*(c.clientWidth+10),behavior:'smooth'})},5000);
 
@@ -1012,6 +1013,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
   if(A=='delpl'){S.pls=S.pls.filter(p=>p.id!=S.plv);S.plv='queue';save();closeSheet();renderPL()}
   if(A=='clrq'){S.queue=[];S.qi=-1;au.pause();save();closeSheet();renderPL();updMini()}
   if(A=='upl'){closeSheet();go(SBX.ses?'upload':'auth')}
+  if(A=='reqsub'||A=='contact'){if(!SBX.ses){closeSheet();loginSheet();return}const sub=A=='reqsub';
+   sheet(`<h3>${sub?'⭐ Mohon Langganan':'✉️ Hubungi Admin'}</h3><p>${sub?'Permohonan anda akan dihantar terus kepada admin dalam app.':'Mesej anda akan diterima admin dalam Panel Admin. Balasan akan muncul di loceng 🔔.'}</p>
+   ${sub?'':'<select class="fld" id="rqk"><option value="bantuan">Bantuan / masalah app</option><option value="langganan">Langganan</option><option value="lain">Cadangan / lain-lain</option></select>'}
+   <textarea class="fld" id="rqm" maxlength="600" style="height:110px;padding-top:10px" placeholder="${sub?'Contoh: Saya mahu langganan 1 bulan. Sudah bayar melalui …':'Tulis mesej anda…'}"></textarea>
+   <div class="row2"><button class="btn ghost" data-act="close">Batal</button><button class="btn bp" id="rqok">Hantar</button></div>`);
+   $('#rqok').onclick=async()=>{const k=sub?'langganan':$('#rqk').value,m=$('#rqm').value.trim();if(!sub&&!m)return toast('Tulis mesej dahulu');
+    try{await SBX.api('/rest/v1/requests',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({kind:k,message:m||null,user_id:SBX.ses.uid})});closeSheet();toast('✓ Dihantar kepada admin');if(S.page=='account')renderAcc()}
+    catch(e){toast(/duplicate|unique/i.test(e.message)?'Anda sudah ada permohonan langganan yang sedang disemak':e.message)}};return}
   if(A=='toauth'){closeSheet();amode=id;go('auth')}
   if(A=='imp'){closeSheet();$('#file').click()}
   if(A=='recs'){closeSheet();S.dtab='rec';go('downloads')}
@@ -1048,7 +1057,7 @@ $('#slang').onclick=()=>{S.set.lang=S.set.lang=='ms'?'en':'ms';save();i18n();ren
 $('#stc').onclick=()=>{const i=TC.findIndex(x=>x[0]==S.set.tc);S.set.tc=TC[(i+1)%3][0];applyTheme();save();renderSet()};
 $('#sbt').onclick=()=>{if(AND&&AND.openBluetooth)AND.openBluetooth();else toast(t('Bluetooth hanya dalam app Android. Audio akan keluar melalui speaker Bluetooth yang disambung.'))};
 $('#sadmin').onclick=()=>{location.href='admin.html'};
-$('#sql').onclick=async()=>{S.set.ql=(S.set.ql+1)%3;save();renderSet();const c=cur(),pos=au.currentTime,was=!au.paused;await renderDemos();if(c&&c.src=='demo'){au.src=c.url;au.currentTime=pos;was&&au.play().catch(()=>{})}};
+$('#sql').onclick=async()=>{S.set.ql=(S.set.ql+1)%3;save();renderSet();};
 window.addEventListener('online',()=>{fetchCatalog();S.page=='settings'&&renderSet()});window.addEventListener('offline',()=>{refresh()});
 
 /* ---- save files (Android bridge) ---- */
@@ -1064,7 +1073,7 @@ $('#file').onchange=async e=>{const files=[...e.target.files],base=n=>n.replace(
  e.target.value='';if(n){toast(n+' '+t('lagu diimport'));refresh()}};
 
 /* ================= AKAUN: log masuk, daftar, tetamu ================= */
-let ADMIN_EMAIL='geminifmr@gmail.com';
+let ADMIN_EMAIL='';
 const initial=n=>esc((n||'?').trim().charAt(0).toUpperCase()||'?');
 function updAccUI(){const ses=SBX.ses,p=SBX.prof;
  $('#mAccT').textContent=ses?(p?.name||ses.email):'Log Masuk / Daftar';
@@ -1129,7 +1138,7 @@ function toLRC(){const ti=$('#uti').value.trim(),ar=$('#uar').value.trim();retur
 
 function renderUp(){const b=$('#upbody'),p=SBX.prof;
  if(!SBX.ses){b.innerHTML=`<div class="empty"><p>Log masuk dahulu.</p><button class="btn bp" style="width:100%" data-go="auth">Log Masuk</button></div>`;return}
- if(!p?.sub){b.innerHTML=`<div class="subcard" style="margin-top:6px"><h3>Langganan diperlukan</h3><p>Hanya pelanggan boleh memuat naik lagu. Hubungi admin: <b style="color:var(--ink)">${ADMIN_EMAIL}</b></p></div>`;return}
+ if(!p?.sub){b.innerHTML=`<div class="subcard" style="margin-top:6px"><h3>Langganan diperlukan</h3><p>Hanya pelanggan boleh memuat naik lagu.</p><button class="btn bp" style="width:100%;margin-top:8px" data-act="reqsub">Mohon Langganan</button></div>`;return}
  if(b.dataset.built)return;b.dataset.built=1;
  b.innerHTML=`<div class="ucard"><h3><i>1</i>Fail lagu (MP3)</h3><label class="pickf"><svg class="i"><use href="#note"/></svg><span id="uaN">Pilih fail audio…</span><input type="file" id="uaud" accept="audio/*"></label></div>
  <div class="ucard"><h3><i>2</i>Lirik lagu</h3><p class="hint">Tampal lirik di bawah (satu baris = satu baris karaoke), atau pilih fail teks / PDF / LRC.</p>
@@ -1376,7 +1385,7 @@ async function renderAcc(){const b=$('#accbody'),me=SBX.ses,uid=S.profId||me?.ui
  ${pub.bio?`<p class="cap" style="margin:-4px 18px 12px;color:var(--mut)">${esc(pub.bio)}</p>`:''}
  <div class="stats3"><div><b>${pub.perfs||0}</b>Persembahan</div><div><b>${pub.duets||0}</b>Duet</div><div><b>${pub.likes||0}</b>♥ Suka</div></div>
  ${self?`<div class="row2" style="margin:0 14px 12px"><button class="btn ghost" data-go="downloads"><svg class="i"><use href="#dl"/></svg>Muat Turun</button><button class="btn ghost" data-go="settings"><svg class="i"><use href="#gear"/></svg>Tetapan</button></div>`+
-  (p.sub?`<button class="btn bp" style="margin:0 14px 12px;width:calc(100% - 28px)" data-go="upload"><svg class="i"><use href="#upl"/></svg>Muat Naik Lagu Baharu</button>`:`<div class="subcard"><h3>⭐ Jadi Pelanggan</h3><p>Pelanggan boleh memuat naik lagu sendiri (MP3 + lirik teks atau PDF). Untuk melanggan, hubungi admin dengan emel akaun anda:</p><p style="color:var(--ink);font-weight:600">${ADMIN_EMAIL}</p><button class="btn ghost" style="width:100%;margin-top:8px" id="copyAdm">Salin emel admin</button></div>`)+
+  (p.sub?`<button class="btn bp" style="margin:0 14px 12px;width:calc(100% - 28px)" data-go="upload"><svg class="i"><use href="#upl"/></svg>Muat Naik Lagu Baharu</button>`:`<div class="subcard"><h3>⭐ Jadi Pelanggan</h3><p>Pelanggan boleh memuat naik lagu sendiri (MP3 + lirik teks atau PDF), dengan lirik karaoke dijana automatik.</p><div id="subreq"><button class="btn bp" style="width:100%;margin-top:8px" data-act="reqsub">Mohon Langganan</button></div></div>`)+
   `<div class="tabs"><button data-pt="perf" class="${tab=='perf'?'on':''}">Persembahan</button><button data-pt="songs" class="${tab=='songs'?'on':''}">Lagu Saya</button></div>`:'<div class="sh" style="padding-top:0"><h2>Persembahan</h2></div>'}
  <div id="plist"><div class="empty">Memuatkan…</div></div>
  ${self?`<div style="padding:14px"><button class="btn ghost" style="width:100%;color:#ff8aa0" id="logout">Log Keluar</button></div>`:''}`;
@@ -1384,7 +1393,7 @@ async function renderAcc(){const b=$('#accbody'),me=SBX.ses,uid=S.profId||me?.ui
   $('#logout').onclick=()=>{unregDevice();SBX.signOut();au.pause();au3.pause();micOff();updAccUI();S.songs=S.songs.filter(s=>s.src!='online'||s.saved);S.liked.clear();fetchCatalog();S.stack=[];go('home',false);toast('Anda telah log keluar')};
   $('#editProf').onclick=()=>{sheet(`<h3>Edit Profil</h3><label class="l" style="display:block;margin-top:6px">Nama</label><input class="fld" id="pfn" maxlength="40" value="${esc(name)}"><label class="l" style="display:block;margin-top:10px">Bio</label><textarea class="fld" id="pfb" maxlength="160" style="height:80px;padding-top:10px">${esc(pub.bio||'')}</textarea><div class="row2"><button class="btn ghost" data-act="close">Batal</button><button class="btn bp" id="pfok">Simpan</button></div>`);
    $('#pfok').onclick=async()=>{try{await SBX.api('/rest/v1/profiles?id=eq.'+me.uid,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('#pfn').value.trim()||name,bio:$('#pfb').value.trim()||null})});await SBX.loadProfile();closeSheet();renderAcc()}catch(e){toast(e.message)}}};
-  const cp=$('#copyAdm');if(cp)cp.onclick=()=>{navigator.clipboard?.writeText(ADMIN_EMAIL).then(()=>toast('Emel admin disalin'),()=>toast(ADMIN_EMAIL))};
+  if($('#subreq'))myRequests().then(r=>{const o=r.find(x=>x.kind=='langganan'&&x.status=='baru');if(o&&$('#subreq'))$('#subreq').innerHTML=`<p style="color:var(--yel)">⏳ Permohonan dihantar ${ago(o.created_at)}. Admin akan menyemaknya — anda akan menerima notifikasi.</p>`});
   $$('[data-pt]').forEach(x=>x.onclick=()=>{S.ptab=x.dataset.pt;renderAcc()})}
  const box=$('#plist');if(!online()){box.innerHTML='<div class="empty">Perlukan internet.</div>';return}
  try{if(self&&tab=='songs'){const rows=await SBX.api('/rest/v1/songs?uploaded_by=eq.'+me.uid+'&select=id,title,artist,status,audio_path,created_at&order=created_at.desc');const L={pending:'Menunggu kelulusan',approved:'Diluluskan',rejected:'Ditolak'};
@@ -1431,6 +1440,7 @@ async function whatsNew(force){let L=[];try{L=await (await fetch('changelog.json
  sheet(`<div style="text-align:center"><div style="font-size:40px">✨</div><h3>Apa yang baharu</h3></div>`+show.reverse().map(x=>`<div style="margin:12px 0"><b style="font:700 18px 'Barlow Condensed',sans-serif">${esc(x.title)}</b> <small style="color:var(--mut)">${esc(x.date||'')}</small><ul style="margin:6px 0 0;padding-left:20px;color:var(--mut)">${x.items.map(i=>`<li style="margin:4px 0">${esc(i)}</li>`).join('')}</ul></div>`).join('')+`<button class="btn bp" style="width:100%;margin-top:8px" data-act="close">Hebat!</button>`)}
 $('#swhat').onclick=()=>whatsNew(true);$('#nwhat').onclick=()=>whatsNew(true);
 
+async function myRequests(){if(!SBX.ses||!online())return[];try{return await SBX.api('/rest/v1/requests?select=*&user_id=eq.'+SBX.ses.uid+'&order=id.desc&limit=10')||[]}catch(e){return[]}}
 /* ================= TETAPAN DARI ADMIN ================= */
 function applyCfg(c){if(!c)return;if(Array.isArray(c.slides)&&c.slides.some(x=>x&&x[0]))SLIDES=c.slides.filter(x=>x&&x[0]);if(c.contact_email)ADMIN_EMAIL=c.contact_email;
  const a=c.announcement,box=$('#annc');let dis='';try{dis=localStorage.getItem('gfm-annc-x')||''}catch(e){}
@@ -1445,11 +1455,11 @@ window.gfmUpdated=n=>{toast('✨ GEMINIFM dikemas kini (build '+n+')');if(au.pau
 try{const ai=AND&&AND.appInfo?JSON.parse(AND.appInfo()):null;if(ai)$$('#about p').forEach(p=>{if(/^Version/.test(p.textContent))p.textContent='Versi '+ai.versionName+' · kandungan build '+ai.webVersion})}catch(e){}
 /* ================= BOOT ================= */
 $('#sbars').innerHTML=[...Array(22)].map((_,i)=>`<i style="animation-delay:${(i*137%900)/1000}s;animation-duration:${.6+(i*53%50)/100}s"></i>`).join('');
-S.songs=DEMOS.map(d=>({...d,src:'demo',created:'2026-01-0'+d.id[1]}));S.songs.forEach(plan);S.queue=S.songs.map(s=>s.id);
+S.songs=[];S.queue=[];{const dm=x=>!/^d[1-5]$/.test(x);S.favs=S.favs.filter(dm);S.hist=S.hist.filter(dm);S.pls.forEach(p=>p.songs=p.songs.filter(dm));Object.keys(S.plays).forEach(k=>{if(!dm(k))delete S.plays[k]})}
 applyTheme();i18n();
 $('#vocr').style.setProperty('--v','100%');
 updAccUI();
-(async()=>{await loadLocal();if(SBX.ses&&online())await SBX.loadProfile().catch(()=>{});updAccUI();fetchCatalog();regDevice();loadNotifs();setTimeout(()=>whatsNew(false),2500);try{const pn=AND&&AND.takeNotif?AND.takeNotif():null;if(pn)setTimeout(()=>openNotifData(pn),1200)}catch(e){}await renderDemos();S.ready=true;if(location.hash=='#upload'){S.stack=['settings'];go(SBX.ses?'upload':'auth')}})();
+(async()=>{await loadLocal();if(SBX.ses&&online())await SBX.loadProfile().catch(()=>{});updAccUI();fetchCatalog();regDevice();loadNotifs();setTimeout(()=>whatsNew(false),2500);try{const pn=AND&&AND.takeNotif?AND.takeNotif():null;if(pn)setTimeout(()=>openNotifData(pn),1200)}catch(e){}S.ready=true;if(location.hash=='#upload'){S.stack=['settings'];go(SBX.ses?'upload':'auth')}})();
 window.__gfm={autoTime,cleanLyrics,pdfText,DEMOS,S,render,wav,chunksToLines,audio16k,alignLyrics,vocalWav,alignByPhrases,parseLRC,renderKar};
 requestAnimationFrame(tick);
 }

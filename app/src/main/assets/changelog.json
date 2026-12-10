@@ -1,7 +1,60 @@
 [
- {"id":1,"title":"GEMINIFM Karaoke Studio 2.0","date":"10 Dis 2026","items":["Rupa baharu, equalizer 5 jalur, playlist & antrian","Muat turun lagu untuk mod offline"]},
- {"id":2,"title":"Akaun & langganan","date":"10 Dis 2026","items":["Daftar & log masuk, mod Tetamu","Pelanggan boleh muat naik lagu (MP3 + lirik teks/PDF)"]},
- {"id":3,"title":"Komuniti ala Smule","date":"10 Dis 2026","items":["Rakam Solo atau Duet, kongsi ke Komuniti","Sertai duet ahli lain, suka & profil penyanyi"]},
- {"id":4,"title":"Mic & lirik lebih baik","date":"10 Dis 2026","items":["Suara direkam berasingan tanpa dengung, skrin Sesuaikan (suara, gema, sinkron)","Lirik automatik dari lagu, mod Dusun / Kadazan","Tulisan karaoke baharu: 2 baris, warna ikut perkataan"]},
- {"id":5,"title":"Notifikasi & pemain di skrin kunci","date":"10 Dis 2026","items":["🔔 Loceng notifikasi: suka, sertai duet, lagu diluluskan, lagu baharu, pengumuman admin","Notifikasi di telefon walaupun app ditutup (disemak setiap ~15 minit)","Kawal lagu dari skrin kunci & panel notifikasi; lagu terus bermain bila skrin mati","Paparan \"Apa yang baharu\" selepas setiap kemas kini"]}
+ {
+  "id": 1,
+  "title": "GEMINIFM Karaoke Studio 2.0",
+  "date": "10 Dis 2026",
+  "items": [
+   "Rupa baharu, equalizer 5 jalur, playlist & antrian",
+   "Muat turun lagu untuk mod offline"
+  ]
+ },
+ {
+  "id": 2,
+  "title": "Akaun & langganan",
+  "date": "10 Dis 2026",
+  "items": [
+   "Daftar & log masuk, mod Tetamu",
+   "Pelanggan boleh muat naik lagu (MP3 + lirik teks/PDF)"
+  ]
+ },
+ {
+  "id": 3,
+  "title": "Komuniti ala Smule",
+  "date": "10 Dis 2026",
+  "items": [
+   "Rakam Solo atau Duet, kongsi ke Komuniti",
+   "Sertai duet ahli lain, suka & profil penyanyi"
+  ]
+ },
+ {
+  "id": 4,
+  "title": "Mic & lirik lebih baik",
+  "date": "10 Dis 2026",
+  "items": [
+   "Suara direkam berasingan tanpa dengung, skrin Sesuaikan (suara, gema, sinkron)",
+   "Lirik automatik dari lagu, mod Dusun / Kadazan",
+   "Tulisan karaoke baharu: 2 baris, warna ikut perkataan"
+  ]
+ },
+ {
+  "id": 5,
+  "title": "Notifikasi & pemain di skrin kunci",
+  "date": "10 Dis 2026",
+  "items": [
+   "🔔 Loceng notifikasi: suka, sertai duet, lagu diluluskan, lagu baharu, pengumuman admin",
+   "Notifikasi di telefon walaupun app ditutup (disemak setiap ~15 minit)",
+   "Kawal lagu dari skrin kunci & panel notifikasi; lagu terus bermain bila skrin mati",
+   "Paparan \"Apa yang baharu\" selepas setiap kemas kini"
+  ]
+ },
+ {
+  "id": 6,
+  "title": "Kategori Sabah & Hubungi Admin",
+  "date": "10 Dis 2026",
+  "items": [
+   "Kategori baharu: Sabah 🏔️",
+   "Mohon langganan & hubungi admin terus dari app — balasan muncul di loceng 🔔",
+   "Lagu demo dibuang; koleksi lagu sebenar sahaja"
+  ]
+ }
 ]
