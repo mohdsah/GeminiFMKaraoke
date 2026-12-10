@@ -25,11 +25,11 @@ async function loadProfile(){if(!ses){prof=null;return null}
  const admin=await api('/rest/v1/rpc/is_admin',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>false);
  prof={...(p||{}),admin:!!admin,sub:!!admin||!!(p&&p.sub_until&&new Date(p.sub_until)>new Date())};return prof}
 const signCache={};
-async function signed(path){const c=signCache[path];if(c&&c.exp>Date.now()+60000)return c.url;
- const j=await api('/storage/v1/object/sign/songs/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn:10800})});
- const u=URL_+'/storage/v1'+(j.signedURL||j.signedUrl);signCache[path]={url:u,exp:Date.now()+10800000};return u}
-function upload(path,file,onProg){return new Promise(async(res,rej)=>{let tk;try{tk=await token()}catch(e){return rej(e)}
- const x=new XMLHttpRequest();x.open('POST',URL_+'/storage/v1/object/songs/'+path.split('/').map(encodeURIComponent).join('/'));
+async function signed(path,bucket='songs'){const ck=bucket+'/'+path,c=signCache[ck];if(c&&c.exp>Date.now()+60000)return c.url;
+ const j=await api('/storage/v1/object/sign/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn:10800})});
+ const u=URL_+'/storage/v1'+(j.signedURL||j.signedUrl);signCache[ck]={url:u,exp:Date.now()+10800000};return u}
+function upload(path,file,onProg,bucket='songs'){return new Promise(async(res,rej)=>{let tk;try{tk=await token()}catch(e){return rej(e)}
+ const x=new XMLHttpRequest();x.open('POST',URL_+'/storage/v1/object/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/'));
  x.setRequestHeader('apikey',KEY);x.setRequestHeader('Authorization','Bearer '+tk);x.setRequestHeader('Content-Type',file.type||'audio/mpeg');x.setRequestHeader('x-upsert','false');
  x.upload.onprogress=e=>{if(e.lengthComputable&&onProg)onProg(e.loaded/e.total)};
  x.onload=()=>x.status<300?res():rej(new Error('Muat naik gagal ('+x.status+')'));x.onerror=()=>rej(new Error('Rangkaian terputus'));x.send(file)})}

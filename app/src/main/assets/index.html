@@ -88,6 +88,7 @@ svg.i{width:24px;height:24px;flex:none}
 <symbol id="rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="#ff3b5c"/></symbol>
 <symbol id="upl" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2" fill="currentColor"/><path d="M4 21a8 8 0 0 1 16 0z" fill="currentColor"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6" fill="currentColor"/><path d="M2 20a7 7 0 0 1 14 0z" fill="currentColor"/><circle cx="17" cy="9" r="2.8" fill="currentColor" opacity=".7"/><path d="M15.5 13.6A6 6 0 0 1 22 20h-4.5a8.6 8.6 0 0 0-2-6.4z" fill="currentColor" opacity=".7"/></symbol>
 <symbol id="cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 8.5 4.5 4.5 0 0 1 17.5 18z" fill="currentColor"/></symbol>
 </svg>
 
@@ -155,7 +156,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
   <button class="mi" data-go="downloads"><svg><use href="#dl"/></svg><span data-t="Muat Turun"></span></button>
   <button class="mi" id="mAcc" data-go="account"><svg><use href="#user"/></svg><span id="mAccT"></span></button>
  </div>
- <div class="foot"><span>Version 2.1.1</span><span style="text-align:right">Powered by<br><b>GEMINIFM</b></span></div>
+ <div class="foot"><span>Version 2.2</span><span style="text-align:right">Powered by<br><b>GEMINIFM</b></span></div>
 </section>
 
 <!-- HOME -->
@@ -397,7 +398,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
  <div class="top" style="width:100%"><button class="ib" data-back aria-label="Kembali"><svg class="i"><use href="#back"/></svg></button><h1 data-t="Tentang"></h1><span class="ib"></span></div>
  <svg style="width:190px;height:190px;filter:drop-shadow(0 0 24px rgba(200,70,255,.75))"><use href="#logo"/></svg>
  <div class="gfm" style="font-size:40px">GEMINIFM</div><div class="ks" style="font-size:30px">Karaoke Studio</div>
- <h3 style="margin:16px 0 2px;font:700 20px 'Barlow Condensed',sans-serif">GEMINIFM Karaoke Studio</h3><p style="margin:0;color:var(--mut)">Version 2.1.1</p>
+ <h3 style="margin:16px 0 2px;font:700 20px 'Barlow Condensed',sans-serif">GEMINIFM Karaoke Studio</h3><p style="margin:0;color:var(--mut)">Version 2.2</p>
  <p class="tag">Sing · Enjoy · Feel the Music</p>
  <p style="color:var(--mut);font-size:14px;margin:0 24px" data-t="Dibangunkan untuk pencinta karaoke"></p>
  <button class="btn bp" style="margin:22px 30px 0;align-self:stretch" data-go="home" data-t="Terima Kasih"></button>
@@ -444,6 +445,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 .phead b{font:700 22px "Barlow Condensed",sans-serif;display:block}.phead small{color:var(--mut);display:block}
 .role{display:inline-block;margin-top:4px;font:700 12px Barlow,sans-serif;padding:2px 10px;border-radius:10px;background:rgba(150,130,200,.2);color:var(--mut)}
 .role.sub{background:rgba(255,210,30,.18);color:var(--yel)}.role.adm{background:rgba(59,226,106,.18);color:#3be26a}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 14px 12px}.stats3 div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;font:600 13px "Barlow Condensed",sans-serif;color:var(--mut)}.stats3 b{display:block;font:700 24px "Barlow Condensed",sans-serif;color:var(--yel)}
 .subcard{margin:0 14px 12px;padding:14px;border-radius:16px;border:1px solid rgba(255,210,30,.35);background:linear-gradient(160deg,rgba(255,210,30,.12),rgba(196,59,255,.08))}
 .subcard h3{margin:0 0 4px;font:700 19px "Barlow Condensed",sans-serif}.subcard p{margin:4px 0;color:var(--mut);font-size:14px}
 .st{font:700 12px Barlow,sans-serif;padding:2px 8px;border-radius:8px}.st.pending{background:rgba(255,210,30,.18);color:var(--yel)}.st.approved{background:rgba(59,226,106,.18);color:#3be26a}.st.rejected{background:rgba(255,59,92,.18);color:#ff8aa0}
@@ -482,6 +484,45 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
  <div id="upbody"></div>
 </section>
 
+<!-- COMMUNITY -->
+<style>
+.pc{margin:0 14px 12px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.pc .hd{display:flex;align-items:center;gap:10px}
+.pc .hd .av{width:40px;height:40px;font-size:18px}
+.who{flex:1;text-align:left;min-height:44px;display:flex;flex-direction:column;justify-content:center}.who b{font:600 16px "Barlow Condensed",sans-serif}.who small{color:var(--mut);font-size:12.5px}
+.ps{display:flex;gap:12px;align-items:center;margin-top:10px;width:100%;text-align:left;background:var(--card2);border-radius:12px;padding:8px}
+.ps .art{width:62px;height:62px;border-radius:10px;overflow:hidden;flex:none}.ps .m{flex:1}.ps b{font:700 18px/1.15 "Barlow Condensed",sans-serif;display:block}.ps small{color:var(--mut);font-size:13px}
+.mb{display:inline-block;font:700 11.5px Barlow,sans-serif;padding:1px 8px;border-radius:8px;margin-top:4px;background:rgba(196,59,255,.2);color:var(--pri2)}
+.mb.duet{background:rgba(63,216,255,.18);color:#3fd8ff}.mb.join{background:rgba(255,95,210,.18);color:#ff5fd2}
+.cap{margin:8px 2px 0;font-size:15px;-webkit-user-select:text;user-select:text}
+.acts2{display:flex;gap:8px;margin-top:10px}
+.chipb{flex:1;min-height:42px;border-radius:12px;background:var(--card2);font:600 15px "Barlow Condensed",sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--mut)}
+.chipb svg{width:20px;height:20px}.chipb.on{color:#ff3b5c}
+.chipb.join{background:linear-gradient(180deg,#3fd8ff,#1b8fd8);color:#032033}
+.howto{margin:0 14px 12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(196,59,255,.25),rgba(63,216,255,.15));border:1px solid rgba(200,90,255,.4);font-size:14px}
+.howto b{font:700 17px "Barlow Condensed",sans-serif;display:block}
+.part{display:inline-block;font:700 13px Barlow,sans-serif;padding:2px 10px;border-radius:10px;margin-bottom:6px;background:rgba(0,0,0,.45)}
+.part.pA{color:#ff5fd2}.part.pB{color:#3fd8ff}.part.pAB{color:var(--yel)}
+.ly.cur{background:linear-gradient(90deg,var(--hl,var(--yel)) var(--p,0%),#fff var(--p,0%));-webkit-background-clip:text;background-clip:text}
+</style>
+<section class="page" id="community">
+ <div class="top"><span class="ib"></span><h1><svg class="i"><use href="#users"/></svg>Komuniti</h1><button class="ib pri" id="crefresh" aria-label="Muat semula"><svg class="i"><use href="#reset"/></svg></button></div>
+ <div class="tabs" id="ctabs"><button data-ct="new" class="on">Terkini</button><button data-ct="pop">Popular</button><button data-ct="open">Sertai Duet</button></div>
+ <div class="howto" id="howto"><b>🎤 Kongsi nyanyian anda</b>Pilih lagu → tekan <b style="display:inline;font-size:15px">Karaoke Mode</b> → <b style="display:inline;font-size:15px">Rakam Solo</b> atau <b style="display:inline;font-size:15px">Rakam Duet</b>. Duet terbuka boleh disertai ahli lain, seperti Smule.</div>
+ <div id="clist"></div>
+</section>
+
+<!-- PERFORMANCE VIEWER -->
+<section class="page" id="perf" style="padding-bottom:0">
+ <div class="top"><button class="ib" data-back aria-label="Kembali"><svg class="i"><use href="#back"/></svg></button><h1>Persembahan</h1><button class="ib" id="pfdel" aria-label="Padam" style="color:#ff3b5c;visibility:hidden"><svg class="i"><use href="#trash"/></svg></button></div>
+ <div class="scr"><svg id="pfart" viewBox="0 0 100 86" preserveAspectRatio="xMidYMid slice"></svg><div class="shade"></div><div class="ovl" id="povl"></div><div class="ttl"><span><span id="pft"></span><small id="pfa"></small></span><span id="pfm"></span></div></div>
+ <div class="pc" style="margin-top:12px"><div class="hd" id="pfwho"></div><p class="cap" id="pfcap"></p></div>
+ <div class="prog" style="padding-top:0"><input type="range" id="pfseek" min="0" max="1000" value="0" aria-label="Kedudukan"><div class="times"><span id="pfc">00:00</span><span id="pfd">00:00</span></div></div>
+ <div class="ctl" style="justify-content:center;gap:28px"><button class="ib" id="pfback10" aria-label="Undur 10 saat"><svg><use href="#prev"/></svg></button><button class="big" id="pfpp" aria-label="Main/Jeda"><svg><use href="#play"/></svg></button><button class="ib" id="pffwd10" aria-label="Maju 10 saat"><svg><use href="#next"/></svg></button></div>
+ <div class="acts2" style="margin:6px 14px calc(14px + env(safe-area-inset-bottom))" id="pfacts"></div>
+</section>
+<audio id="au3" preload="none" crossorigin="anonymous"></audio>
+
 <!-- MINI, NAV, SHEET -->
 <style>
 #mini{display:none;align-items:center;gap:10px;margin:0 10px 6px;padding:6px 8px;border-radius:14px;background:var(--card2);border:1px solid rgba(200,90,255,.4);box-shadow:var(--glow);flex:none}
@@ -508,10 +549,10 @@ nav button.on{color:var(--pri2)}
 <div id="mini"><button class="art" data-go="player" id="mart" aria-label="Buka pemain"></button><button class="m" data-go="player"><b id="mt"></b><small id="ma"></small></button><button class="pb" id="mpp" aria-label="Main/Jeda"><svg class="i"><use href="#play"/></svg></button></div>
 <nav id="nav">
  <button data-go="home"><svg class="i"><use href="#home"/></svg><span data-t="Home"></span></button>
+ <button data-go="community"><svg class="i"><use href="#users"/></svg><span>Komuniti</span></button>
  <button data-go="player"><svg class="i"><use href="#note"/></svg><span data-t="Player"></span></button>
  <button data-go="playlist"><svg class="i"><use href="#list"/></svg><span data-t="Playlist"></span></button>
- <button data-go="downloads"><svg class="i"><use href="#dl"/></svg><span data-t="Muat Turun"></span></button>
- <button data-go="settings"><svg class="i"><use href="#dots"/></svg><span data-t="More"></span></button>
+ <button data-go="account"><svg class="i"><use href="#user"/></svg><span>Profil</span></button>
 </nav>
 <div id="toast" role="status"></div>
 <div class="dlg" id="dlg"><div id="dlgc"></div></div>
@@ -629,7 +670,7 @@ async function fetchCatalog(){
  try{const rows=await SBX.api('/rest/v1/songs?select=*&active=eq.true&status=eq.approved&order=created_at.desc');
   const ids=new Set(rows.map(x=>'o:'+x.id));S.songs=S.songs.filter(s=>s.src!='online'||s.saved||ids.has(s.id));addOnline(rows);try{localStorage.setItem(LS+'-cat',JSON.stringify(rows))}catch(e){}
   refresh()}catch(e){toast(t('Koleksi online tidak dapat dimuatkan'))}}
-const visible=()=>S.songs.filter(s=>S.set.offline?s.src!='online'||s.saved:true);
+const visible=()=>S.songs.filter(s=>s.src!='perf'&&(S.set.offline?s.src!='online'||s.saved:true));
 const plays=s=>(S.plays[s.id]||0)+(s.serverPlays||0);
 
 /* ================= AUDIO GRAPH ================= */
@@ -655,7 +696,7 @@ function micUI(){$('#micbox').classList.toggle('off',!S.mic.on);$('#micst').text
 
 function startRec(){if(!guard())return;if(!ensure()||!window.MediaRecorder)return toast('MediaRecorder ?');recDest=ac.createMediaStreamDestination();master.connect(recDest);recChunks=[];
  const mt=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(m=>MediaRecorder.isTypeSupported(m))||'';rec=new MediaRecorder(recDest.stream,mt?{mimeType:mt}:{});
- rec.ondataavailable=e=>e.data.size&&recChunks.push(e.data);rec.onstop=async()=>{const blob=new Blob(recChunks,{type:rec.mimeType||'audio/webm'}),s=cur();const r={id:'r'+Date.now(),name:(s?s.title:'Karaoke')+' - '+new Date().toLocaleString('ms-MY'),blob,at:Date.now(),dur:recT};await idb('recs','put',r);toast(t('Rakaman disimpan'));try{master.disconnect(recDest)}catch(e){}rec=null;$('#recdot').classList.remove('on')};
+ rec.ondataavailable=e=>e.data.size&&recChunks.push(e.data);rec.onstop=async()=>{const blob=new Blob(recChunks,{type:rec.mimeType||'audio/webm'}),s=cur();const r={id:'r'+Date.now(),name:(s?s.title:'Karaoke')+' - '+new Date().toLocaleString('ms-MY'),blob,at:Date.now(),dur:recT};await idb('recs','put',r);const m=S.recMode;S.recMode=null;if(m&&SBX.ses)setTimeout(()=>shareSheet(r,m),50);else toast(t('Rakaman disimpan'));try{master.disconnect(recDest)}catch(e){}rec=null;$('#recdot').classList.remove('on')};
  rec.start(1000);recStart=Date.now();$('#recdot').classList.add('on')}
 let recStart=0,recT=0;function stopRec(){if(rec){recT=(Date.now()-recStart)/1000;rec.stop()}}
 
@@ -666,13 +707,13 @@ async function playAt(i){if(!guard())return;if(i<0||i>=S.queue.length)return;con
  if(s.src=='online'&&!s.saved){try{S.qi=i;showSong();s.surl=await SBX.signed(s.apath)}catch(e){toast(e.message);return}}
  S.qi=i;ensure();ac&&ac.resume();if(s.src=='demo'&&!s.url){toast(t('Memuatkan')+'…');showSong();renderOne(s).then(()=>{if(cur()===s)playAt(i)});return}const u=srcOf(s)||s.surl;if(!u)return;
  au.src=u;au.play().catch(()=>{});
- S.hist=[s.id,...S.hist.filter(x=>x!=s.id)].slice(0,40);S.plays[s.id]=(S.plays[s.id]||0)+1;save();
+ if(s.src!='perf')S.hist=[s.id,...S.hist.filter(x=>x!=s.id)].slice(0,40);S.plays[s.id]=(S.plays[s.id]||0)+1;save();
  if(s.rid&&online())SBX.api('/rest/v1/rpc/increment_play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({song_id:s.rid})}).catch(()=>{});
  if(S.set.notif)toast('♪ '+t('Sedang dimainkan')+': '+s.title);showSong()}
 function playId(id){if(!guard())return;let i=S.queue.indexOf(id);if(i<0){S.queue.splice(S.qi+1,0,id);i=S.qi+1}playAt(i);go('player')}
 function next(auto){if(!S.queue.length)return;if(auto&&S.repeat==2)return playAt(S.qi);let i;if(S.shuffle&&S.queue.length>1){do i=Math.random()*S.queue.length|0;while(i==S.qi)}else i=S.qi+1;if(i>=S.queue.length){if(S.repeat==1||!auto)i=0;else{au.pause();return}}playAt(i)}
 function prev(){if(au.currentTime>3){au.currentTime=0;return}playAt(Math.max(0,S.qi-1))}
-au.addEventListener('ended',()=>next(true));au.addEventListener('play',ppIcons);au.addEventListener('pause',ppIcons);
+au.addEventListener('ended',()=>{if(rec&&S.recMode){stopRec();return}next(true)});au.addEventListener('play',ppIcons);au.addEventListener('pause',ppIcons);
 au.addEventListener('loadedmetadata',()=>{const s=cur();if(s&&!s.dur&&isFinite(au.duration))s.dur=au.duration});
 au.addEventListener('error',()=>{if(au.src)toast(t('Lagu ini perlukan internet'))});
 function ppIcons(){const p=!au.paused;['#ppb','#mpp'].forEach(x=>$(x+' use').setAttribute('href',p?'#pause':'#play'))}
@@ -695,8 +736,9 @@ function tick(){const s=cur(),c=au.currentTime||0,d=(isFinite(au.duration)&&au.d
   else if(st.none)h=`<div class="ly sm">${esc(t('Tiada lirik untuk lagu ini'))}</div>`;
   else if(st.pre)h=st.left<=3.5?`<div class="ly cd">${Math.ceil(st.left)}</div><div class="ly sm">${esc(st.L[0].text)}</div>`:`<div class="ly sm">♪ ${esc(t('Sedia…'))}</div><div class="ly">${esc(st.L[0].text)}</div>`;
   else if(st.gap)h=st.j>=0?`<div class="ly sm">♪ ♪ ♪</div><div class="ly">${esc(st.L[st.j].text)}</div>`:'<div class="ly sm">♪ ♪ ♪</div>';
-  else h=`<div class="ly cur" style="--p:${st.p.toFixed(1)}%">${esc(st.L[st.i].text)}</div>`+(st.L[st.i+1]?`<div class="ly">${esc(st.L[st.i+1].text)}</div>`:'');
+  else{const dc=duetCtx(s);h=partTag(st.i,st.L.length,dc)+`<div class="ly cur" style="${hlv(st.i,st.L.length,dc)}--p:${st.p.toFixed(1)}%">${esc(st.L[st.i].text)}</div>`+(st.L[st.i+1]?`<div class="ly">${esc(st.L[st.i+1].text)}</div>`:'')}
   setHTML($('#ovl'),h,kO)}
+ if(S.page=='perf')perfTick();
  if(S.page=='lyrics'){const st=lyState(s,c);let h;
   if(!s||st.none)h=`<div class="ly sm">${esc(t(s?'Tiada lirik untuk lagu ini':'Pilih lagu dahulu'))}</div>`;
   else if(st.pre||st.gap){const j=Math.max(0,st.j);h=(st.pre&&st.left<=3.5?`<div class="ly cd">${Math.ceil(st.left)}</div>`:'<div class="ly sm">♪ ♪ ♪</div>')+st.L.slice(j,j+3).map((l,k)=>`<div class="ly ${k?'nx2':'nx'}">${esc(l.text)}</div>`).join('')}
@@ -708,12 +750,12 @@ function drawViz(cv,grid){const W=cv.clientWidth,H=cv.clientHeight,r=devicePixel
  for(let i=0;i<n;i++){const v=live?fd[Math.floor(i/n*fd.length*.7)]/255:.08+.05*Math.sin(i*.7+Date.now()/500);const h=Math.max(4,v*H*.95);for(let y=H;y>H-h;y-=8)x.fillRect(i*W/n+1,y-6,W/n-3,5.5)}}
 
 /* ================= NAVIGATION ================= */
-const NAVP={home:'home',browse:'home',playlist:'playlist',downloads:'downloads',settings:'settings',about:'settings',account:'settings',upload:'settings'};
+const NAVP={home:'home',browse:'home',playlist:'playlist',community:'community',perf:'community',downloads:'account',settings:'account',about:'account',account:'account',upload:'account'};
 function go(p,push=true){if(p==S.page){refresh();return}if(push&&S.page!='splash')S.stack.push(S.page);S.stack=S.stack.slice(-20);S.page=p;
  $$('.page').forEach(e=>e.classList.toggle('on',e.id==p));$('#nav').classList.toggle('on',p in NAVP);$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go==NAVP[p]));
  refresh();kO.v=kL.v='';$('#'+p).scrollTop=0;updMini()}
 function back(){const p=S.stack.pop();go(p||'home',false);return true}
-function refresh(){const p=S.page;if(p=='home')renderHome();if(p=='browse')renderBrowse();if(p=='playlist')renderPL();if(p=='eq')renderEQ();if(p=='downloads')renderDL();if(p=='settings')renderSet();if(p=='account')renderAcc();if(p=='upload')renderUp();if(p=='auth')renderAuth();if(p=='player'&&!cur())previewFirst()}
+function refresh(){const p=S.page;if(p=='home')renderHome();if(p=='browse')renderBrowse();if(p=='playlist')renderPL();if(p=='eq')renderEQ();if(p=='downloads')renderDL();if(p=='settings')renderSet();if(p=='account')renderAcc();if(p=='community')renderComm();if(p=='upload')renderUp();if(p=='auth')renderAuth();if(p=='player'&&!cur())previewFirst()}
 function previewFirst(){const s=song(S.queue[0])||visible()[0];if(!s)return;$('#ptitle').textContent=s.title;$('#partist').textContent=s.artist;$('#bigart').innerHTML=art(s).replace(/^<svg[^>]*>|<\/svg>$/g,'')}
 function updMini(){$('#mini').classList.toggle('on',!!cur()&&S.page in NAVP)}
 window.gfmBack=()=>{if($('#dlg').classList.contains('on')){closeSheet();return true}if(S.page=='splash')return false;if(S.page=='home'&&!S.stack.length){go('splash',false);return true}return back()};
@@ -803,10 +845,15 @@ function karaokeSheet(){sheet(`<h3>${esc(t('Karaoke Mode'))}</h3><p class="warn"
  <div class="slr"><span>${esc(t('Suara mic'))}</span><input type="range" min="0" max="100" value="${S.mic.vol*100|0}" data-sl="micvol" style="--v:${S.mic.vol*100}%"><b>${S.mic.vol*100|0}%</b></div>
  <div class="slr"><span>${esc(t('Gema'))}</span><input type="range" min="0" max="100" value="${S.mic.echo*100|0}" data-sl="echo" style="--v:${S.mic.echo*100}%"><b>${S.mic.echo*100|0}%</b></div>
  <div class="slr"><span>${esc(t('Kelantangan'))}</span><input type="range" min="0" max="100" value="${S.vol*100|0}" data-sl="vol" style="--v:${S.vol*100}%"><b>${S.vol*100|0}%</b></div>
- <button class="btn ${rec?'br':'bp'}" style="width:100%;margin-top:10px" data-act="rec"><svg class="i"><use href="#rec"/></svg>${esc(t(rec?'Henti rakam':'Mula rakam'))}</button>`)}
+ ${rec?`<button class="btn br" style="width:100%;margin-top:10px" data-act="rec"><svg class="i"><use href="#rec"/></svg>${esc(t('Henti rakam'))}</button>`:`<label class="l" style="display:block;margin-top:12px;font:600 15px 'Barlow Condensed',sans-serif;color:var(--mut)">Rakam & kongsi ke Komuniti (lagu bermula dari awal)</label><div class="row2" style="margin-top:6px"><button class="btn bp" data-act="recsolo"><svg class="i"><use href="#mic"/></svg>Rakam Solo</button><button class="btn" style="background:linear-gradient(180deg,#3fd8ff,#1b8fd8);color:#032033" data-act="recduet"><svg class="i"><use href="#users"/></svg>Rakam Duet</button></div><p class="hint" style="margin-top:8px">Duet terbuka: anda nyanyi bahagian merah jambu, ahli lain boleh sertai untuk bahagian biru.</p><button class="btn ghost" style="width:100%;margin-top:8px" data-act="rec"><svg class="i"><use href="#rec"/></svg>Rakam bebas (simpan dalam telefon)</button>`}`)}
 
 /* ================= EVENTS ================= */
 document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-go],label');if(!b)return;const d=b.dataset;
+ if(d.prof){openProfile(d.prof);return}
+ if(d.like){toggleLike(d.like,b);return}
+ if(d.join){joinDuet(d.join);return}
+ if(d.pv){openPerf(d.pv);return}
+ if(d.go=='account')S.profId=null;
  if(d.go){if(d.mode){S.mode={type:d.mode,v:d.v};S.q='';$('#q').value='';S.cat='';S.genre='';S.pick=null}go(d.go);if(d.focus)setTimeout(()=>$('#q').focus(),80);return}
  if(d.back!==undefined){if(S.pick){S.pick=null;go('playlist');return}back();return}
  if(d.play){if(S.pick)return;playId(d.play);return}
@@ -839,6 +886,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
   if(A=='plrm'){const i=+d.i;arr.splice(i,1);if(S.plv=='queue'){if(i<S.qi)S.qi--;else if(i==S.qi){au.pause();S.qi=-1;updMini()}}save();closeSheet();renderPL()}
   if(A=='loff'){const s=cur();if(!s)return toast(t('Pilih lagu dahulu'));const d=+id;S.loff[s.id]=Math.round(((S.loff[s.id]||0)+d)*10)/10;if(!S.loff[s.id])delete S.loff[s.id];save();$('#loffv').textContent=(loff(s)>0?'+':'')+loff(s).toFixed(1)+'s';kO.v=kL.v='';return}
   if(A=='mic'){S.mic.on?micOff():await micOn();karaokeSheet()}
+  if(A=='recsolo'||A=='recduet'){closeSheet();startPerf(A=='recsolo'?'solo':'duet');return}
   if(A=='rec'){rec?stopRec():startRec();closeSheet()}
   if(A=='recsave'){const r=await idb('recs','get',id);closeSheet();saveBlob(r.blob,r.name.replace(/[^\w\- ]+/g,'_')+(r.blob.type.includes('mp4')?'.m4a':'.webm'))}
   if(A=='recdel'){await idb('recs','delete',id);closeSheet();renderDL()}
@@ -918,23 +966,6 @@ $('#aform').onsubmit=async e=>{e.preventDefault();const em=$('#aemail').value.tr
  catch(err){amsg(err.message)}finally{$('#abtn').disabled=false}};
 $('#aforgot').onclick=async()=>{const em=$('#aemail').value.trim();if(!em)return amsg('Tulis emel anda dahulu.');try{await SBX.resetPw(em);amsg('Pautan tukar kata laluan dihantar ke '+em,true)}catch(e){amsg(e.message)}};
 $('#aguest').onclick=()=>{S.stack=[];go('home',false);toast('Mod Tetamu: anda boleh melihat lagu sahaja')};
-
-async function renderAcc(){const b=$('#accbody');if(!SBX.ses){b.innerHTML=`<div class="empty"><svg style="width:90px;height:90px;color:var(--mut)"><use href="#user"/></svg><p>Anda sedang guna mod Tetamu.</p><button class="btn bp" style="width:100%" data-go="auth">Log Masuk / Daftar</button></div>`;return}
- if(!SBX.prof&&online())await SBX.loadProfile().catch(()=>{});const p=SBX.prof||{},ses=SBX.ses;updAccUI();
- const rc=p.admin?'adm':p.sub?'sub':'';
- b.innerHTML=`<div class="phead"><span class="av">${initial(p.name||ses.email)}</span><div style="flex:1"><b>${esc(p.name||'')}</b><small>${esc(ses.email)}</small><span class="role ${rc}">${esc(roleText(p))}</span></div><button class="ab" id="editName" aria-label="Tukar nama"><svg class="i"><use href="#edit"/></svg></button></div>`+
- (p.sub?`<button class="btn bp" style="margin:0 14px 12px;width:calc(100% - 28px)" data-go="upload"><svg class="i"><use href="#upl"/></svg>Muat Naik Lagu Baharu</button>`:
- `<div class="subcard"><h3>⭐ Jadi Pelanggan</h3><p>Pelanggan boleh memuat naik lagu sendiri (MP3 + lirik teks atau PDF). Lirik karaoke dijana secara automatik.</p><p>Untuk melanggan, hubungi admin dan nyatakan emel akaun anda:</p><p style="color:var(--ink);font-weight:600">${ADMIN_EMAIL}</p><button class="btn ghost" style="width:100%;margin-top:8px" id="copyAdm">Salin emel admin</button></div>`)+
- `<div class="sh" style="padding-top:4px"><h2>Lagu Saya</h2></div><div class="songs" id="mysongs"><div class="empty">…</div></div>`+
- `<div style="padding:14px"><button class="btn ghost" style="width:100%;color:#ff8aa0" id="logout">Log Keluar</button></div>`;
- $('#logout').onclick=()=>{SBX.signOut();au.pause();micOff();updAccUI();S.songs=S.songs.filter(s=>s.src!='online'||s.saved);fetchCatalog();S.stack=[];go('home',false);toast('Anda telah log keluar')};
- $('#editName').onclick=()=>askName(async n=>{try{await SBX.api('/rest/v1/profiles?id=eq.'+ses.uid,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n})});await SBX.loadProfile();renderAcc()}catch(e){toast(e.message)}},p.name||'');
- const cp=$('#copyAdm');if(cp)cp.onclick=()=>{navigator.clipboard?.writeText(ADMIN_EMAIL).then(()=>toast('Emel admin disalin'),()=>toast(ADMIN_EMAIL))};
- try{const rows=await SBX.api('/rest/v1/songs?uploaded_by=eq.'+ses.uid+'&select=id,title,artist,status,audio_path,created_at&order=created_at.desc');
-  const L={pending:'Menunggu kelulusan',approved:'Diluluskan',rejected:'Ditolak'};
-  $('#mysongs').innerHTML=rows.length?rows.map(r=>`<div class="song"><div class="art">${art({id:r.id})}</div><div class="m"><b>${esc(r.title)}</b><small>${esc(r.artist)}</small><span><span class="st ${r.status}">${L[r.status]}</span></span></div>${r.status!='approved'?`<button class="ab" data-delmine="${r.id}" data-path="${esc(r.audio_path)}" aria-label="Padam" style="color:#ff3b5c"><svg class="i"><use href="#trash"/></svg></button>`:''}</div>`).join(''):`<div class="empty" style="padding:16px">${p.sub?'Belum ada lagu dimuat naik.':'Lagu yang anda muat naik akan muncul di sini.'}</div>`;
-  $$('[data-delmine]').forEach(x=>x.onclick=async()=>{if(x.dataset.sure!='1'){x.dataset.sure='1';toast('Tekan sekali lagi untuk padam');return}try{await SBX.api('/storage/v1/object/songs',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes:[x.dataset.path]})});await SBX.api('/rest/v1/songs?id=eq.'+x.dataset.delmine,{method:'DELETE'});renderAcc()}catch(e){toast(e.message)}})}
- catch(e){$('#mysongs').innerHTML=`<div class="empty">${esc(online()?e.message:'Perlukan internet')}</div>`}}
 
 /* ================= MUAT NAIK PINTAR ================= */
 const U={kind:'vocal',file:null,dur:0,lines:[],synced:false,tap:0,url:null,busy:false};
@@ -1044,6 +1075,122 @@ async function sendSong(){const m=$('#umsg'),say=(x,ok)=>{m.textContent=x;m.clas
   if(admin)fetchCatalog();$('#upbody').dataset.built='';Object.assign(U,{file:null,lines:[],synced:false,tap:0});setTimeout(()=>{go('account')},1800)}
  catch(e){say(e.message)}finally{btn.disabled=false}}
 
+/* ================= KOMUNITI & PROFIL ================= */
+S.ctab='new';S.profId=null;S.perfs={};S.liked=new Set();S.recMode=null;S.pv=null;
+const ago=d=>{const s=(Date.now()-new Date(d))/1000;if(s<60)return 'baru sahaja';if(s<3600)return Math.floor(s/60)+' min lalu';if(s<86400)return Math.floor(s/3600)+' jam lalu';if(s<604800)return Math.floor(s/86400)+' hari lalu';return new Date(d).toLocaleDateString('ms-MY')};
+const modeText=p=>p.mode=='duet'?'Duet terbuka':p.mode=='join'?'Duet bersama '+(p.parent?.user_name||'ahli'):'Solo';
+const artOf=p=>art(song(p.song_ref)||{id:p.song_ref||p.id});
+const partOf=(i,n)=>i>=n-2?'AB':Math.floor(i/2)%2?'B':'A';
+const HL={A:'#ff5fd2',B:'#3fd8ff',AB:'#ffd21e'};
+function songLRC(s){return (s?.lines||[]).map(l=>`[${tfmt(l.t)}]${l.text}`).join('\n')}
+function duetCtx(s){if(s?.src=='perf')return{me:'B',A:s.parentName||'Penyanyi 1',B:'Anda'};if(rec&&S.recMode?.mode=='duet')return{me:'A',A:'Anda',B:'Penyanyi 2'};return null}
+function partTag(i,n,c){if(!c)return'';const r=partOf(i,n),lbl=r=='AB'?'Bersama':c[r],mine=c.me&&(r=='AB'||r==c.me);return `<div class="part p${r}">${mine?'🎤 ':''}${esc(lbl)}${mine?' · giliran anda':''}</div>`}
+const hlv=(i,n,c)=>c?`--hl:${HL[partOf(i,n)]};`:'';
+function perfCard(p){S.perfs[p.id]=p;const liked=S.liked.has(p.id);
+ return `<div class="pc"><div class="hd"><button class="av" data-prof="${p.user_id}" aria-label="Profil">${initial(p.user_name)}</button><button class="who" data-prof="${p.user_id}"><b>${esc(p.user_name||'Ahli')}</b><small>${ago(p.created_at)}</small></button></div>
+ <button class="ps" data-pv="${p.id}"><div class="art">${artOf(p)}</div><div class="m"><b>${esc(p.song_title)}</b><small>${esc(p.song_artist||'')}${p.duration?' · '+fmt(p.duration):''}</small><br><span class="mb ${p.mode}">${esc(modeText(p))}</span></div><span class="pb"><svg class="i"><use href="#play"/></svg></span></button>
+ ${p.caption?`<p class="cap">${esc(p.caption)}</p>`:''}
+ <div class="acts2"><button class="chipb${liked?' on':''}" data-like="${p.id}"><svg><use href="#heart"/></svg>${p.likes}</button><span class="chipb"><svg><use href="#play"/></svg>${p.plays}</span>${p.mode=='duet'&&p.user_id!=SBX.ses?.uid?`<button class="chipb join" data-join="${p.id}"><svg><use href="#users"/></svg>Sertai · ${p.joins}</button>`:p.mode=='duet'?`<span class="chipb"><svg><use href="#users"/></svg>${p.joins} sertai</span>`:''}</div></div>`}
+async function loadLikes(ids){if(!SBX.ses||!ids.length)return;try{const r=await SBX.api('/rest/v1/perf_likes?select=perf_id&user_id=eq.'+SBX.ses.uid+'&perf_id=in.('+ids.join(',')+')');r.forEach(x=>S.liked.add(x.perf_id))}catch(e){}}
+async function renderComm(){$$('#ctabs button').forEach(b=>b.classList.toggle('on',b.dataset.ct==S.ctab));const box=$('#clist');
+ if(!online()){box.innerHTML='<div class="empty">Komuniti perlukan internet.</div>';return}
+ box.innerHTML='<div class="empty">Memuatkan…</div>';
+ const q={new:'order=created_at.desc',pop:'order=likes.desc,plays.desc,created_at.desc',open:'mode=eq.duet&order=created_at.desc'}[S.ctab];
+ try{const rows=await SBX.api('/rest/v1/performances?select=*,parent:parent_id(user_name)&limit=40&'+q);await loadLikes(rows.map(r=>r.id));
+  box.innerHTML=rows.length?rows.map(perfCard).join(''):`<div class="empty">${S.ctab=='open'?'Belum ada duet terbuka. Jadilah yang pertama!':'Belum ada persembahan. Jadilah yang pertama berkongsi!'}</div>`}
+ catch(e){box.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+$$('#ctabs button').forEach(b=>b.onclick=()=>{S.ctab=b.dataset.ct;renderComm()});
+$('#crefresh').onclick=renderComm;
+
+async function toggleLike(id,btn){if(!guard())return;const p=S.perfs[id],on=S.liked.has(id);
+ try{if(on){await SBX.api('/rest/v1/perf_likes?perf_id=eq.'+id+'&user_id=eq.'+SBX.ses.uid,{method:'DELETE'});S.liked.delete(id);p.likes--}else{await SBX.api('/rest/v1/perf_likes',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({perf_id:id})});S.liked.add(id);p.likes++}
+  $$(`[data-like="${id}"]`).forEach(x=>{x.classList.toggle('on',!on);x.innerHTML=`<svg><use href="#heart"/></svg>${p.likes}`})}catch(e){toast(e.message)}}
+
+/* ---- pemain persembahan ---- */
+const au3=$('#au3');let pvPlayed=false;
+function openPerf(id){const p=S.perfs[id];if(!p)return;S.pv={...p,lines:parseLRC(p.lrc).lines};pvPlayed=false;au3.pause();au3.removeAttribute('src');
+ $('#pfart').innerHTML=artOf(p).replace(/^<svg[^>]*>|<\/svg>$/g,'');$('#pft').textContent=p.song_title;$('#pfa').textContent=p.song_artist||'';$('#pfm').textContent=modeText(p);
+ $('#pfwho').innerHTML=`<button class="av" data-prof="${p.user_id}">${initial(p.user_name)}</button><button class="who" data-prof="${p.user_id}"><b>${esc(p.user_name||'Ahli')}</b><small>${ago(p.created_at)} · ${esc(modeText(p))}</small></button>`;
+ $('#pfcap').textContent=p.caption||'';$('#pfcap').style.display=p.caption?'block':'none';
+ const mine=p.user_id==SBX.ses?.uid;$('#pfdel').style.visibility=mine||SBX.prof?.admin?'visible':'hidden';
+ $('#pfacts').innerHTML=`<button class="chipb${S.liked.has(p.id)?' on':''}" data-like="${p.id}"><svg><use href="#heart"/></svg>${p.likes}</button>`+(p.mode=='duet'&&!mine?`<button class="chipb join" data-join="${p.id}" style="flex:2"><svg><use href="#users"/></svg>Sertai Duet Ini</button>`:'');
+ $('#pfd').textContent=fmt(p.duration||0);$('#pfc').textContent='00:00';$('#pfseek').value=0;$('#pfpp use').setAttribute('href','#play');go('perf')}
+async function pvToggle(){if(!guard())return;const p=S.pv;if(!p)return;
+ if(!au3.src){try{au3.src=await SBX.signed(p.audio_path,'performances')}catch(e){return toast(e.message)}}
+ if(au3.paused){au.pause();au3.play().catch(()=>{});if(!pvPlayed){pvPlayed=true;SBX.api('/rest/v1/rpc/perf_play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p:p.id})}).catch(()=>{})}}else au3.pause()}
+au3.onplay=au3.onpause=()=>$('#pfpp use').setAttribute('href',au3.paused?'#play':'#pause');
+au.addEventListener('play',()=>au3.pause());
+$('#pfpp').onclick=pvToggle;$('#pfback10').onclick=()=>au3.currentTime=Math.max(0,au3.currentTime-10);$('#pffwd10').onclick=()=>au3.currentTime+=10;
+let pfseeking=false;$('#pfseek').oninput=()=>{pfseeking=true};$('#pfseek').onchange=e=>{if(au3.duration)au3.currentTime=e.target.value/1000*au3.duration;pfseeking=false};
+$('#pfdel').onclick=()=>{const p=S.pv;sheet(`<h3>Padam persembahan ini?</h3><p>${esc(p.song_title)}</p><div class="row2"><button class="btn ghost" data-act="close">Batal</button><button class="btn br" id="pfdelok">Padam</button></div>`);
+ $('#pfdelok').onclick=async()=>{try{await SBX.api('/storage/v1/object/performances',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes:[p.audio_path]})}).catch(()=>{});await SBX.api('/rest/v1/performances?id=eq.'+p.id,{method:'DELETE'});closeSheet();au3.pause();toast('Persembahan dipadam');back()}catch(e){toast(e.message)}}};
+function perfTick(){const p=S.pv;if(!p)return;const c=au3.currentTime||0,d=(isFinite(au3.duration)&&au3.duration)||p.duration||0;
+ if(!pfseeking)$('#pfseek').value=d?c/d*1000:0;$('#pfseek').style.setProperty('--v',$('#pfseek').value/10+'%');$('#pfc').textContent=fmt(c);$('#pfd').textContent=fmt(d);
+ const st=lyState({lines:p.lines},c),ctx=p.mode=='solo'?null:{me:null,A:p.mode=='join'?(p.parent?.user_name||'Penyanyi 1'):p.user_name,B:p.mode=='join'?p.user_name:'Menunggu penyanyi 2'};let h;
+ if(st.none)h='<div class="ly sm">♪</div>';else if(st.pre||st.gap)h=`<div class="ly sm">♪ ♪ ♪</div>${st.L[Math.max(0,st.j)]?`<div class="ly">${esc(st.L[Math.max(0,st.j)].text)}</div>`:''}`;
+ else h=partTag(st.i,st.L.length,ctx)+`<div class="ly cur" style="${hlv(st.i,st.L.length,ctx)}--p:${st.p.toFixed(1)}%">${esc(st.L[st.i].text)}</div>`+(st.L[st.i+1]?`<div class="ly sm">${esc(st.L[st.i+1].text)}</div>`:'');
+ setHTML($('#povl'),h,kP)}
+const kP={v:''};
+
+/* ---- rakam & kongsi ---- */
+function waitPlaying(){return new Promise(r=>{if(!au.paused&&au.currentTime>0)return r();const f=()=>r();au.addEventListener('playing',f,{once:true});setTimeout(r,5000)})}
+async function startPerf(mode){if(!guard())return;const s=cur();if(!s)return toast(t('Pilih lagu dahulu'));if(rec)stopRec();
+ S.recMode={mode,song:s,parent:null};ensure();ac&&ac.resume();au.currentTime=0;au.play().catch(()=>{});await waitPlaying();startRec();
+ toast(mode=='duet'?'Rakaman duet bermula — nyanyi bahagian merah jambu 🎤':'Rakaman bermula — selamat menyanyi! 🎤');go('player')}
+async function joinDuet(id){if(!guard())return;const p=S.perfs[id];if(!p)return;if(rec)stopRec();au3.pause();
+ let url;try{url=await SBX.signed(p.audio_path,'performances')}catch(e){return toast(e.message)}
+ const sid='p:'+p.id;let s=song(sid);if(!s){s={id:sid,src:'perf',title:p.song_title,artist:'Duet bersama '+(p.user_name||'ahli'),art:(song(p.song_ref)||{}).art,category:'Lain-lain',genre:'Duet',dur:p.duration,lines:parseLRC(p.lrc).lines,parentName:p.user_name,parent:p};S.songs.push(s)}
+ s.url=url;let i=S.queue.indexOf(sid);if(i<0){S.queue.splice(S.qi+1,0,sid);i=S.qi+1}
+ S.vocal=1;$('#vocr').value=100;$('#vocv').textContent='100%';$('#vocr').style.setProperty('--v','100%');applyMix();
+ go('player');await playAt(i);au.currentTime=0;await waitPlaying();S.recMode={mode:'join',song:s,parent:p};startRec();
+ toast('Duet bermula — nyanyi bahagian biru 🎤')}
+function shareSheet(r,m){const u=URL.createObjectURL(r.blob);
+ sheet(`<h3>🎉 Rakaman siap!</h3><p>${esc(m.song.title)} · ${fmt(r.dur)} · ${esc(m.mode=='solo'?'Solo':m.mode=='duet'?'Duet terbuka':'Duet')}</p><audio controls src="${u}" style="width:100%;margin:6px 0"></audio>
+ <textarea class="fld" id="pcap" maxlength="200" placeholder="Tulis kapsyen… (pilihan)" style="height:80px;padding-top:10px"></textarea>
+ <button class="btn bp" style="width:100%;margin-top:12px" id="pshare"><svg class="i"><use href="#users"/></svg>Kongsi ke Komuniti</button><div class="pbar" id="pshb" hidden><i></i></div>
+ <button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">Simpan dalam telefon sahaja</button>`);
+ $('#pshare').onclick=async()=>{const b=$('#pshare');b.disabled=true;$('#pshb').hidden=false;
+  try{const uid=SBX.ses.uid,ext=r.blob.type.includes('mp4')?'.m4a':'.webm',path=uid+'/'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36))+ext;
+   await SBX.upload(path,r.blob,x=>$('#pshb i').style.width=x*95+'%','performances');
+   const P=m.parent;const body={song_ref:P?P.song_ref:m.song.id,song_title:P?P.song_title:m.song.title,song_artist:P?P.song_artist:m.song.artist,audio_path:path,duration:Math.round(r.dur)||null,mode:m.mode,parent_id:P?P.id:null,caption:$('#pcap').value.trim()||null,lrc:P?P.lrc:songLRC(m.song)};
+   await SBX.api('/rest/v1/performances',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});
+   closeSheet();toast('✓ Dikongsi ke Komuniti!');S.ctab='new';go('community')}
+  catch(e){b.disabled=false;toast(e.message)}}}
+
+/* ---- profil ---- */
+function openProfile(uid){S.profId=uid==SBX.ses?.uid?null:uid;S.ptab='perf';go('account');renderAcc()}
+async function renderAcc(){const b=$('#accbody'),me=SBX.ses,uid=S.profId||me?.uid,self=!S.profId;
+ $('#account h1').textContent=self?'Profil Saya':'Profil';
+ if(!uid){b.innerHTML=`<div class="empty"><svg style="width:90px;height:90px;color:var(--mut)"><use href="#user"/></svg><p>Anda sedang guna mod Tetamu.<br>Daftar percuma untuk menyanyi, merakam dan menyertai duet.</p><button class="btn bp" style="width:100%" data-go="auth">Log Masuk / Daftar</button><div class="row2"><button class="btn ghost" data-go="downloads">Muat Turun</button><button class="btn ghost" data-go="settings">Tetapan</button></div></div>`;return}
+ if(self&&!SBX.prof&&online())await SBX.loadProfile().catch(()=>{});
+ let pub={};try{if(online())pub=await SBX.api('/rest/v1/rpc/public_profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid})})||{}}catch(e){}
+ const p=self?(SBX.prof||{}):{},name=pub.name||p.name||(self?me.email:'Ahli'),rc=p.admin?'adm':p.sub?'sub':'';
+ const tab=S.ptab||'perf';
+ b.innerHTML=`<div class="phead"><span class="av">${initial(name)}</span><div style="flex:1"><b>${esc(name)}</b>${self?`<small>${esc(me.email)}</small><span class="role ${rc}">${esc(roleText(p))}</span>`:`<small>Ahli sejak ${pub.created_at?new Date(pub.created_at).toLocaleDateString('ms-MY',{month:'long',year:'numeric'}):''}</small>`}</div>${self?`<button class="ab" id="editProf" aria-label="Edit profil"><svg class="i"><use href="#edit"/></svg></button>`:''}</div>
+ ${pub.bio?`<p class="cap" style="margin:-4px 18px 12px;color:var(--mut)">${esc(pub.bio)}</p>`:''}
+ <div class="stats3"><div><b>${pub.perfs||0}</b>Persembahan</div><div><b>${pub.duets||0}</b>Duet</div><div><b>${pub.likes||0}</b>♥ Suka</div></div>
+ ${self?`<div class="row2" style="margin:0 14px 12px"><button class="btn ghost" data-go="downloads"><svg class="i"><use href="#dl"/></svg>Muat Turun</button><button class="btn ghost" data-go="settings"><svg class="i"><use href="#gear"/></svg>Tetapan</button></div>`+
+  (p.sub?`<button class="btn bp" style="margin:0 14px 12px;width:calc(100% - 28px)" data-go="upload"><svg class="i"><use href="#upl"/></svg>Muat Naik Lagu Baharu</button>`:`<div class="subcard"><h3>⭐ Jadi Pelanggan</h3><p>Pelanggan boleh memuat naik lagu sendiri (MP3 + lirik teks atau PDF). Untuk melanggan, hubungi admin dengan emel akaun anda:</p><p style="color:var(--ink);font-weight:600">${ADMIN_EMAIL}</p><button class="btn ghost" style="width:100%;margin-top:8px" id="copyAdm">Salin emel admin</button></div>`)+
+  `<div class="tabs"><button data-pt="perf" class="${tab=='perf'?'on':''}">Persembahan</button><button data-pt="songs" class="${tab=='songs'?'on':''}">Lagu Saya</button></div>`:'<div class="sh" style="padding-top:0"><h2>Persembahan</h2></div>'}
+ <div id="plist"><div class="empty">Memuatkan…</div></div>
+ ${self?`<div style="padding:14px"><button class="btn ghost" style="width:100%;color:#ff8aa0" id="logout">Log Keluar</button></div>`:''}`;
+ if(self){
+  $('#logout').onclick=()=>{SBX.signOut();au.pause();au3.pause();micOff();updAccUI();S.songs=S.songs.filter(s=>s.src!='online'||s.saved);S.liked.clear();fetchCatalog();S.stack=[];go('home',false);toast('Anda telah log keluar')};
+  $('#editProf').onclick=()=>{sheet(`<h3>Edit Profil</h3><label class="l" style="display:block;margin-top:6px">Nama</label><input class="fld" id="pfn" maxlength="40" value="${esc(name)}"><label class="l" style="display:block;margin-top:10px">Bio</label><textarea class="fld" id="pfb" maxlength="160" style="height:80px;padding-top:10px">${esc(pub.bio||'')}</textarea><div class="row2"><button class="btn ghost" data-act="close">Batal</button><button class="btn bp" id="pfok">Simpan</button></div>`);
+   $('#pfok').onclick=async()=>{try{await SBX.api('/rest/v1/profiles?id=eq.'+me.uid,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('#pfn').value.trim()||name,bio:$('#pfb').value.trim()||null})});await SBX.loadProfile();closeSheet();renderAcc()}catch(e){toast(e.message)}}};
+  const cp=$('#copyAdm');if(cp)cp.onclick=()=>{navigator.clipboard?.writeText(ADMIN_EMAIL).then(()=>toast('Emel admin disalin'),()=>toast(ADMIN_EMAIL))};
+  $$('[data-pt]').forEach(x=>x.onclick=()=>{S.ptab=x.dataset.pt;renderAcc()})}
+ const box=$('#plist');if(!online()){box.innerHTML='<div class="empty">Perlukan internet.</div>';return}
+ try{if(self&&tab=='songs'){const rows=await SBX.api('/rest/v1/songs?uploaded_by=eq.'+me.uid+'&select=id,title,artist,status,audio_path,created_at&order=created_at.desc');const L={pending:'Menunggu kelulusan',approved:'Diluluskan',rejected:'Ditolak'};
+   box.innerHTML='<div class="songs">'+(rows.length?rows.map(r=>`<div class="song"><div class="art">${art({id:r.id})}</div><div class="m"><b>${esc(r.title)}</b><small>${esc(r.artist)}</small><span><span class="st ${r.status}">${L[r.status]}</span></span></div>${r.status!='approved'?`<button class="ab" data-delmine="${r.id}" data-path="${esc(r.audio_path)}" aria-label="Padam" style="color:#ff3b5c"><svg class="i"><use href="#trash"/></svg></button>`:''}</div>`).join(''):`<div class="empty" style="padding:16px">${p.sub?'Belum ada lagu dimuat naik.':'Hanya pelanggan boleh memuat naik lagu.'}</div>`)+'</div>';
+   $$('[data-delmine]').forEach(x=>x.onclick=async()=>{if(x.dataset.sure!='1'){x.dataset.sure='1';toast('Tekan sekali lagi untuk padam');return}try{await SBX.api('/storage/v1/object/songs',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes:[x.dataset.path]})});await SBX.api('/rest/v1/songs?id=eq.'+x.dataset.delmine,{method:'DELETE'});renderAcc()}catch(e){toast(e.message)}});return}
+  const rows=await SBX.api('/rest/v1/performances?select=*,parent:parent_id(user_name)&user_id=eq.'+uid+'&order=created_at.desc&limit=50');await loadLikes(rows.map(r=>r.id));
+  box.innerHTML=rows.length?rows.map(perfCard).join(''):`<div class="empty">${self?'Belum ada persembahan. Pilih lagu → Karaoke Mode → Rakam Solo / Duet, kemudian kongsi.':'Belum ada persembahan.'}</div>`}
+ catch(e){box.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+
+/* ================= KEMAS KINI AUTOMATIK ================= */
+window.gfmUpdated=n=>{toast('✨ GEMINIFM dikemas kini (build '+n+')');if(au.paused&&!rec&&au3.paused)setTimeout(()=>location.reload(),1800)};
+try{const ai=AND&&AND.appInfo?JSON.parse(AND.appInfo()):null;if(ai)$$('#about p').forEach(p=>{if(/^Version/.test(p.textContent))p.textContent='Versi '+ai.versionName+' · kandungan build '+ai.webVersion})}catch(e){}
 /* ================= BOOT ================= */
 $('#sbars').innerHTML=[...Array(22)].map((_,i)=>`<i style="animation-delay:${(i*137%900)/1000}s;animation-duration:${.6+(i*53%50)/100}s"></i>`).join('');
 S.songs=DEMOS.map(d=>({...d,src:'demo',created:'2026-01-0'+d.id[1]}));S.songs.forEach(plan);S.queue=S.songs.map(s=>s.id);

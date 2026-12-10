@@ -1,7 +1,10 @@
-name: Bina APK
+name: Bina APK & Terbit Kemas Kini
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,7 +24,6 @@ jobs:
             cp package/files/$p-latin-*-normal.woff2 $GITHUB_WORKSPACE/app/src/main/assets/fonts/ || true
             rm -rf package
           done
-          ls $GITHUB_WORKSPACE/app/src/main/assets/fonts
       - name: Sediakan pdf.js (baca lirik PDF)
         run: |
           mkdir -p app/src/main/assets/pdfjs /tmp/pdfjs && cd /tmp/pdfjs
@@ -29,13 +31,34 @@ jobs:
           tar xzf pdfjs-dist-4.10.38.tgz
           cp package/legacy/build/pdf.min.mjs $GITHUB_WORKSPACE/app/src/main/assets/pdfjs/pdf.min.js
           cp package/legacy/build/pdf.worker.min.mjs $GITHUB_WORKSPACE/app/src/main/assets/pdfjs/pdf.worker.min.js
-          ls -la $GITHUB_WORKSPACE/app/src/main/assets/pdfjs
+      - name: Versi & kunci tandatangan
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PW: ${{ secrets.KEYSTORE_PW }}
+        run: |
+          echo "BUILD_NUMBER=$((100 + ${{ github.run_number }}))" >> $GITHUB_ENV
+          H=$(find app/src/main/java app/src/main/res app/src/main/AndroidManifest.xml app/build.gradle build.gradle settings.gradle -type f | sort | xargs sha256sum | sha256sum | cut -c1-16)
+          echo "NATIVE_HASH=$H" >> $GITHUB_ENV
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > $RUNNER_TEMP/geminifm.jks
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/geminifm.jks" >> $GITHUB_ENV
+            echo "KEYSTORE_PW=$KEYSTORE_PW" >> $GITHUB_ENV
+            echo "SIGNED=1" >> $GITHUB_ENV
+          fi
       - name: Bina APK
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon || (sleep 30 && ./gradlew assembleRelease --no-daemon)
-          mv app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/GEMINIFM-Karaoke-v2.1.1.apk
+          mv app/build/outputs/apk/release/app-release.apk "app/build/outputs/apk/release/GEMINIFM-Karaoke-b$BUILD_NUMBER.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: GEMINIFM-Karaoke-APK-v2.1.1
+          name: GEMINIFM-Karaoke-APK-b${{ env.BUILD_NUMBER }}
           path: app/build/outputs/apk/release/*.apk
+      - name: Terbit kemas kini (GitHub Releases)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd app/src/main/assets && zip -qr $RUNNER_TEMP/web.zip .)
+          FILES="$RUNNER_TEMP/web.zip"
+          if [ "$SIGNED" = "1" ]; then FILES="$FILES app/build/outputs/apk/release/GEMINIFM-Karaoke-b$BUILD_NUMBER.apk"; fi
+          gh release create "b$BUILD_NUMBER" $FILES --title "GEMINIFM Karaoke build $BUILD_NUMBER" --notes "native:$NATIVE_HASH" --latest

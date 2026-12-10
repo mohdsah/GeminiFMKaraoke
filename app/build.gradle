@@ -1,4 +1,9 @@
 plugins { id 'com.android.application' }
+
+def buildNo = (System.getenv('BUILD_NUMBER') ?: '4').toInteger()
+def nativeHash = System.getenv('NATIVE_HASH') ?: 'dev'
+def ksFile = System.getenv('KEYSTORE_FILE')
+
 android {
     namespace 'com.geminifm.karaoke'
     compileSdk 35
@@ -6,14 +11,30 @@ android {
         applicationId 'com.geminifm.karaoke'
         minSdk 26
         targetSdk 35
-        versionCode 4
-        versionName '2.1.1'
+        versionCode buildNo
+        versionName "2.2.${buildNo}"
+        buildConfigField 'String', 'NATIVE_HASH', "\"${nativeHash}\""
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        release {
+            if (ksFile) {
+                storeFile file(ksFile)
+                storePassword System.getenv('KEYSTORE_PW')
+                keyAlias 'geminifm'
+                keyPassword System.getenv('KEYSTORE_PW')
+            }
+        }
     }
     buildTypes {
-        release { minifyEnabled false; signingConfig signingConfigs.debug }
+        release {
+            minifyEnabled false
+            signingConfig ksFile ? signingConfigs.release : signingConfigs.debug
+        }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.core:core:1.13.1'
 }

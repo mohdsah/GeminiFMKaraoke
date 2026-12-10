@@ -28,6 +28,7 @@ import android.webkit.WebViewClient;
 import androidx.webkit.WebViewAssetLoader;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 
@@ -39,6 +40,19 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingMic;
+    private volatile File webDir;
+
+    private static String mime(String path) {
+        String p = path.toLowerCase();
+        if (p.endsWith(".html")) return "text/html";
+        if (p.endsWith(".js") || p.endsWith(".mjs")) return "text/javascript";
+        if (p.endsWith(".css")) return "text/css";
+        if (p.endsWith(".woff2")) return "font/woff2";
+        if (p.endsWith(".json")) return "application/json";
+        if (p.endsWith(".svg")) return "image/svg+xml";
+        if (p.endsWith(".png")) return "image/png";
+        return "application/octet-stream";
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,8 +63,21 @@ public class MainActivity extends Activity {
         w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         // Fail app dihidangkan dari alamat https dalaman supaya mikrofon & storan berfungsi
+        webDir = Updater.activeWebDir(this);
+        final WebViewAssetLoader.AssetsPathHandler bundled = new WebViewAssetLoader.AssetsPathHandler(this);
+        // Fail dari kemas kini terkini (jika ada), jika tidak dari APK
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
-                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .addPathHandler("/assets/", path -> {
+                    File d = webDir;
+                    if (d != null) {
+                        try {
+                            File f = new File(d, path);
+                            if (f.isFile() && f.getCanonicalPath().startsWith(d.getCanonicalPath()))
+                                return new WebResourceResponse(mime(path), "UTF-8", new FileInputStream(f));
+                        } catch (Exception ignored) {}
+                    }
+                    return bundled.handle(path);
+                })
                 .build();
 
         web = new WebView(this);
@@ -115,6 +142,11 @@ public class MainActivity extends Activity {
         setContentView(web);
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(HOME);
+
+        Updater.check(this, (n, dir) -> {
+            webDir = dir;
+            web.evaluateJavascript("window.gfmUpdated&&window.gfmUpdated(" + n + ")", null);
+        });
     }
 
     /** Fungsi yang boleh dipanggil dari JavaScript: window.Android.* */
@@ -125,6 +157,11 @@ public class MainActivity extends Activity {
                 try { startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); }
                 catch (Exception e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
             });
+        }
+
+        @JavascriptInterface
+        public String appInfo() {
+            return "{\"versionCode\":" + BuildConfig.VERSION_CODE + ",\"versionName\":\"" + BuildConfig.VERSION_NAME + "\",\"webVersion\":" + Updater.webVersion(MainActivity.this) + "}";
         }
 
         @JavascriptInterface
