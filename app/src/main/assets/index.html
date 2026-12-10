@@ -155,7 +155,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
   <button class="mi" data-go="downloads"><svg><use href="#dl"/></svg><span data-t="Muat Turun"></span></button>
   <button class="mi" id="mAcc" data-go="account"><svg><use href="#user"/></svg><span id="mAccT"></span></button>
  </div>
- <div class="foot"><span>Version 2.1.0</span><span style="text-align:right">Powered by<br><b>GEMINIFM</b></span></div>
+ <div class="foot"><span>Version 2.1.1</span><span style="text-align:right">Powered by<br><b>GEMINIFM</b></span></div>
 </section>
 
 <!-- HOME -->
@@ -397,7 +397,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
  <div class="top" style="width:100%"><button class="ib" data-back aria-label="Kembali"><svg class="i"><use href="#back"/></svg></button><h1 data-t="Tentang"></h1><span class="ib"></span></div>
  <svg style="width:190px;height:190px;filter:drop-shadow(0 0 24px rgba(200,70,255,.75))"><use href="#logo"/></svg>
  <div class="gfm" style="font-size:40px">GEMINIFM</div><div class="ks" style="font-size:30px">Karaoke Studio</div>
- <h3 style="margin:16px 0 2px;font:700 20px 'Barlow Condensed',sans-serif">GEMINIFM Karaoke Studio</h3><p style="margin:0;color:var(--mut)">Version 2.1.0</p>
+ <h3 style="margin:16px 0 2px;font:700 20px 'Barlow Condensed',sans-serif">GEMINIFM Karaoke Studio</h3><p style="margin:0;color:var(--mut)">Version 2.1.1</p>
  <p class="tag">Sing · Enjoy · Feel the Music</p>
  <p style="color:var(--mut);font-size:14px;margin:0 24px" data-t="Dibangunkan untuk pencinta karaoke"></p>
  <button class="btn bp" style="margin:22px 30px 0;align-self:stretch" data-go="home" data-t="Terima Kasih"></button>
@@ -546,12 +546,12 @@ const DEMOS=[
 ];
 
 /* ================= STATE ================= */
-const S={songs:[],queue:[],qi:-1,page:'splash',stack:[],mode:{type:'all'},q:'',cat:'',genre:'',pick:null,shuffle:false,repeat:0,vocal:1,vol:.9,
+const S={loff:{},songs:[],queue:[],qi:-1,page:'splash',stack:[],mode:{type:'all'},q:'',cat:'',genre:'',pick:null,shuffle:false,repeat:0,vocal:1,vol:.9,
  set:{offline:false,ql:1,lang:'ms',tc:'ungu',notif:true},favs:[],hist:[],plays:{},pls:[{id:'p1',name:'Kegemaran Saya',songs:['d2','d1']}],plv:'queue',
  eq:{on:true,preset:'Normal',g:[0,0,0,0,0],bass:0},mic:{on:false,vol:.8,echo:.3},dl:{},dtab:'prog',ready:false};
 const LS='gfm2';
-try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v){Object.assign(S.set,v.set||{});['favs','hist','plays','pls'].forEach(k=>v[k]&&(S[k]=v[k]));if(v.eq)Object.assign(S.eq,v.eq);if(v.mic)Object.assign(S.mic,{vol:v.mic.vol,echo:v.mic.echo});if(typeof v.vol=='number')S.vol=v.vol}}catch(e){}
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify({set:S.set,favs:S.favs,hist:S.hist,plays:S.plays,pls:S.pls,eq:S.eq,mic:{vol:S.mic.vol,echo:S.mic.echo},vol:S.vol}))}catch(e){}};
+try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v){Object.assign(S.set,v.set||{});['favs','hist','plays','pls','loff'].forEach(k=>v[k]&&(S[k]=v[k]));if(v.eq)Object.assign(S.eq,v.eq);if(v.mic)Object.assign(S.mic,{vol:v.mic.vol,echo:v.mic.echo});if(typeof v.vol=='number')S.vol=v.vol}}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify({set:S.set,favs:S.favs,hist:S.hist,plays:S.plays,pls:S.pls,loff:S.loff,eq:S.eq,mic:{vol:S.mic.vol,echo:S.mic.echo},vol:S.vol}))}catch(e){}};
 LANG=S.set.lang;
 const song=id=>S.songs.find(s=>s.id==id);
 const cur=()=>S.qi>=0?song(S.queue[S.qi]):null;
@@ -681,7 +681,8 @@ function showSong(){const s=cur();if(!s)return;$('#ptitle').textContent=s.title;
  $('#bigart').innerHTML=art(s).replace(/^<svg[^>]*>|<\/svg>$/g,'');$('#mart').innerHTML=art(s);$('#mt').textContent=s.title;$('#ma').textContent=s.artist;$('#lmeta').textContent=s.title+' · '+s.artist;lastO=lastL='';updMini()}
 
 /* ================= LYRICS + VISUALS LOOP ================= */
-function lyState(s,c){const L=s?.lines||[];if(!L.length)return{none:true};const i=L.findIndex((l,k)=>c>=l.t&&c<(l.end??(L[k+1]?.t??l.t+6)));
+const loff=s=>s?(S.loff[s.id]||0):0;
+function lyState(s,c){c-=loff(s);const L=s?.lines||[];if(!L.length)return{none:true};const i=L.findIndex((l,k)=>c>=l.t&&c<(l.end??(L[k+1]?.t??l.t+6)));
  if(i<0&&c<L[0].t)return{pre:true,left:L[0].t-c,L,j:0};if(i<0){const j=L.findIndex(l=>l.t>c);return{gap:true,L,j}}
  const l=L[i],e=l.e??l.end;return{L,i,p:Math.min(100,Math.max(0,(c-l.t)/(e-l.t)*100))}}
 let lastO='',lastL='';
@@ -796,6 +797,8 @@ function songMenu(id){const s=song(id),fav=S.favs.includes(id);sheet(`<h3>${esc(
 function addToPL(id){sheet(`<h3>${esc(t('Tambah ke playlist'))}</h3>`+S.pls.map(p=>opt('addto','list',p.name+' ('+p.songs.length+')',`data-id="${esc(id)}" data-pl="${p.id}"`)).join('')+opt('newpl','plus',t('Playlist baharu'),`data-id="${esc(id)}"`))}
 function askName(cb,val=''){sheet(`<h3>${esc(t('Nama playlist'))}</h3><input class="fld" id="pname" maxlength="40" value="${esc(val)}"><div class="row2"><button class="btn ghost" data-act="close">${esc(t('Batal'))}</button><button class="btn bp" id="pok">${esc(t('Simpan'))}</button></div>`);const i=$('#pname');setTimeout(()=>i.focus(),50);$('#pok').onclick=()=>{const v=i.value.trim();if(v){cb(v);closeSheet()}}}
 function karaokeSheet(){sheet(`<h3>${esc(t('Karaoke Mode'))}</h3><p class="warn">${esc(t('Pakai fon kepala atau jauhkan mic dari speaker supaya tiada bunyi berdengung.'))}</p>
+ <div class="slr" style="flex-wrap:wrap"><span>Masa lirik</span><button class="btn ghost" style="min-height:40px;padding:0 10px;flex:1" data-act="loff" data-id="-0.5">− 0.5s</button><b id="loffv" style="width:64px;text-align:center">${(loff(cur())>0?'+':'')+loff(cur()).toFixed(1)}s</b><button class="btn ghost" style="min-height:40px;padding:0 10px;flex:1" data-act="loff" data-id="0.5">+ 0.5s</button></div>
+ <p class="hint" style="margin-top:-4px">Lirik terlalu awal? Tekan <b>+</b>. Terlalu lambat? Tekan <b>−</b>. Disimpan untuk lagu ini.</p>
  <button class="sopt" data-act="mic"><svg class="i"><use href="#mic"/></svg><span style="flex:1">${esc(t('Mikrofon'))}</span><i class="sw${S.mic.on?' on':''}"></i></button>
  <div class="slr"><span>${esc(t('Suara mic'))}</span><input type="range" min="0" max="100" value="${S.mic.vol*100|0}" data-sl="micvol" style="--v:${S.mic.vol*100}%"><b>${S.mic.vol*100|0}%</b></div>
  <div class="slr"><span>${esc(t('Gema'))}</span><input type="range" min="0" max="100" value="${S.mic.echo*100|0}" data-sl="echo" style="--v:${S.mic.echo*100}%"><b>${S.mic.echo*100|0}%</b></div>
@@ -834,6 +837,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
   if(A=='plp'){closeSheet();playList(S.plv,+d.i)}
   if(A=='up'||A=='down'){const i=+d.i,j=A=='up'?i-1:i+1;if(j>=0&&j<arr.length){[arr[i],arr[j]]=[arr[j],arr[i]];if(S.plv=='queue'){if(S.qi==i)S.qi=j;else if(S.qi==j)S.qi=i}save()}closeSheet();renderPL()}
   if(A=='plrm'){const i=+d.i;arr.splice(i,1);if(S.plv=='queue'){if(i<S.qi)S.qi--;else if(i==S.qi){au.pause();S.qi=-1;updMini()}}save();closeSheet();renderPL()}
+  if(A=='loff'){const s=cur();if(!s)return toast(t('Pilih lagu dahulu'));const d=+id;S.loff[s.id]=Math.round(((S.loff[s.id]||0)+d)*10)/10;if(!S.loff[s.id])delete S.loff[s.id];save();$('#loffv').textContent=(loff(s)>0?'+':'')+loff(s).toFixed(1)+'s';kO.v=kL.v='';return}
   if(A=='mic'){S.mic.on?micOff():await micOn();karaokeSheet()}
   if(A=='rec'){rec?stopRec():startRec();closeSheet()}
   if(A=='recsave'){const r=await idb('recs','get',id);closeSheet();saveBlob(r.blob,r.name.replace(/[^\w\- ]+/g,'_')+(r.blob.type.includes('mp4')?'.m4a':'.webm'))}
@@ -933,7 +937,7 @@ async function renderAcc(){const b=$('#accbody');if(!SBX.ses){b.innerHTML=`<div 
  catch(e){$('#mysongs').innerHTML=`<div class="empty">${esc(online()?e.message:'Perlukan internet')}</div>`}}
 
 /* ================= MUAT NAIK PINTAR ================= */
-const U={file:null,dur:0,lines:[],synced:false,tap:0,url:null,busy:false};
+const U={kind:'vocal',file:null,dur:0,lines:[],synced:false,tap:0,url:null,busy:false};
 function cleanLyrics(txt){if(/\[\d+:\d+/.test(txt)){const P=parseLRC(txt);if(P.lines.length>2)return{lines:P.lines.map(l=>({t:l.t,text:l.text})),synced:true,meta:P.meta}}
  const out=[];String(txt).replace(/\r/g,'').split('\n').forEach(l=>{l=l.replace(/\s+/g,' ').trim();if(!l)return;
   if(/^[\[(]?\s*(chorus|korus|verse|rangkap|intro|outro|bridge|reff?|ulang|pre-?chorus|hook|interlude|solo|muzik|music)\b[^\])]*[\])]?\s*:?$/i.test(l))return;
@@ -983,14 +987,15 @@ function renderUp(){const b=$('#upbody'),p=SBX.prof;
   <textarea class="lyt" id="ulyr" placeholder="Baris pertama lirik&#10;Baris kedua lirik&#10;…"></textarea></div>
  <div class="ucard"><h3><i>3</i>Maklumat lagu</h3><label class="l" for="uti">Tajuk</label><input class="fld2" id="uti" maxlength="120"><label class="l" for="uar">Penyanyi</label><input class="fld2" id="uar" maxlength="120">
   <div class="u2"><div><label class="l" for="uca">Kategori</label><select class="fsel" id="uca">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div><div><label class="l" for="uge">Genre</label><select class="fsel" id="uge">${['Pop','Rock','Balada','Dangdut','Dance','Jazz','Irama Malaysia','Hip Hop','R&B','Nasyid','Klasik'].map(g=>`<option>${esc(g)}</option>`).join('')}</select></div></div></div>
- <div class="ucard"><h3><i>4</i>Masa lirik (LRC automatik)</h3><button class="btn bp" style="width:100%" id="uauto"><svg class="i"><use href="#eq"/></svg>Jana Masa Lirik Automatik</button><div class="pbar" id="uapb" hidden><i></i></div><p class="hint" id="uast"></p><div id="usync"></div></div>
+ <div class="ucard"><h3><i>4</i>Masa lirik (LRC automatik)</h3><label class="l">Jenis fail audio</label><div class="tabs" id="ukind" style="margin:0 0 10px"><button data-kind="vocal" class="on">Lagu asal (ada vokal)</button><button data-kind="karaoke">Karaoke / minus one</button></div><p class="hint" id="ukindh" style="margin:-4px 0 10px">App akan mengesan suara penyanyi untuk menetapkan masa setiap baris.</p><button class="btn bp" style="width:100%" id="uauto"><svg class="i"><use href="#eq"/></svg>Jana Masa Lirik Automatik</button><div class="pbar" id="uapb" hidden><i></i></div><p class="hint" id="uast"></p><div id="usync"></div></div>
  <div class="ucard"><button class="btn bp" style="width:100%" id="usend"><svg class="i"><use href="#upl"/></svg>${p.admin?'Terbitkan Lagu':'Hantar untuk Kelulusan'}</button><div class="pbar" id="uupb" hidden><i></i></div><div class="amsg" id="umsg"></div></div>`;
  $('#uaud').onchange=async e=>{const f=e.target.files[0];if(!f)return;U.file=f;U.synced=false;if(U.url)URL.revokeObjectURL(U.url);U.url=URL.createObjectURL(f);$('#au2').src=U.url;
   U.dur=await new Promise(r=>{const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>r(a.duration||0);a.onerror=()=>r(0);a.src=U.url});
   $('#uaN').textContent=f.name+' · '+fmt(U.dur);const nm=f.name.replace(/\.[^.]+$/,'').split(' - ');if(!$('#uti').value)$('#uti').value=(nm[1]||nm[0]).trim();if(!$('#uar').value&&nm[1])$('#uar').value=nm[0].trim()};
  $('#ulyrB').onclick=()=>$('#lyrfile').click();
  $('#ulyr').oninput=()=>{U.synced=false;$('#usync').innerHTML='';$('#uast').textContent=''};
- $('#uauto').onclick=runAuto;$('#usend').onclick=sendSong}
+ $('#uauto').onclick=runAuto;
+ $$('#ukind button').forEach(x=>x.onclick=()=>{U.kind=x.dataset.kind;$$('#ukind button').forEach(y=>y.classList.toggle('on',y==x));$('#ukindh').textContent=U.kind=='karaoke'?'Fail karaoke tiada suara penyanyi, jadi masa tidak boleh dikesan sendiri. App akan sediakan anggaran, kemudian anda TAP setiap baris semasa lagu dimainkan (kira-kira sepanjang lagu).':'App akan mengesan suara penyanyi untuk menetapkan masa setiap baris.'});$('#usend').onclick=sendSong}
 $('#lyrfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#ulN').textContent='Membaca '+f.name+'…';
  try{const txt=/\.pdf$/i.test(f.name)||f.type=='application/pdf'?await pdfText(f):await f.text();const c=cleanLyrics(txt);
   $('#ulyr').value=c.synced?txt:c.lines.map(l=>l.text).join('\n');$('#ulN').textContent=f.name+' · '+c.lines.length+' baris';
@@ -998,20 +1003,24 @@ $('#lyrfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#ulN'
  catch(err){$('#ulN').textContent='Gagal membaca fail: '+err.message}e.target.value=''};
 async function runAuto(){if(U.busy)return;if(!U.file)return toast('Pilih fail MP3 dahulu');const c=cleanLyrics($('#ulyr').value);if(c.lines.length<2)return toast('Masukkan lirik dahulu');
  U.busy=true;$('#uapb').hidden=false;const pb=$('#uapb i');
- try{if(c.synced){U.lines=c.lines}else{const r=await autoTime(U.file,c.lines,(x,m)=>{pb.style.width=x*100+'%';$('#uast').textContent=m});U.lines=c.lines.map((l,i)=>({t:r.times[i],text:l.text}))}
+ try{if(c.synced){U.lines=c.lines}else if(U.kind=='karaoke'){const d=U.dur||c.lines.length*4,a=d*.12,b=d*.88;U.lines=c.lines.map((l,i)=>({t:a+(b-a)*i/c.lines.length,text:l.text}));U.tap=0;U.synced=true;renderSync();
+   $('#uast').innerHTML='<b style="color:var(--yel)">Mod karaoke:</b> tekan <b>TAP dari awal</b>, kemudian tekan TAP setiap kali baris yang diserlahkan patut mula. Baris selepasnya akan ikut teranjak.';return}else{const r=await autoTime(U.file,c.lines,(x,m)=>{pb.style.width=x*100+'%';$('#uast').textContent=m});U.lines=c.lines.map((l,i)=>({t:r.times[i],text:l.text}))}
   U.synced=true;$('#uast').textContent='Masa anggaran siap. Tekan ▶ Pratonton untuk semak. Jika ada baris lari, guna TAP atau butang −/+.';renderSync()}
  catch(e){$('#uast').textContent='Audio tidak dapat dianalisis ('+e.message+'). Guna TAP untuk tetapkan masa secara manual.';U.lines=c.lines.map((l,i)=>({t:i*4,text:l.text}));U.synced=true;renderSync()}
  finally{U.busy=false;setTimeout(()=>$('#uapb').hidden=true,600)}}
 function renderSync(){U.tap=Math.min(U.tap,U.lines.length-1);
  $('#usync').innerHTML=`<div class="prevly" id="uprev"></div><div class="row2" style="margin-top:6px"><button class="btn ghost" id="uplay"><svg class="i"><use href="#play"/></svg>Pratonton</button><button class="btn ghost" id="utapstart"><svg class="i"><use href="#reset"/></svg>TAP dari awal</button></div>
- <button class="tapbtn" id="utap">TAP ● baris ${U.tap+1}</button><p class="hint">Mainkan lagu dan tekan TAP tepat bila setiap baris mula dinyanyikan. Tekan masa pada baris untuk lompat ke situ.</p>
+ <button class="tapbtn" id="utap">TAP ● baris ${U.tap+1}</button><p class="hint">Tekan TAP bila baris bertanda kuning patut mula. Baris itu dan semua baris selepasnya akan dianjak bersama, jadi satu TAP pada baris 1 sudah membetulkan intro yang panjang. Tekan masa pada baris untuk lompat ke situ.</p>
+ <div class="slr" style="margin:8px 0 0"><span>Anjak semua</span><button class="btn ghost" style="min-height:40px;padding:0 8px;flex:1" data-shift="-1">−1s</button><button class="btn ghost" style="min-height:40px;padding:0 8px;flex:1" data-shift="-0.2">−0.2</button><button class="btn ghost" style="min-height:40px;padding:0 8px;flex:1" data-shift="0.2">+0.2</button><button class="btn ghost" style="min-height:40px;padding:0 8px;flex:1" data-shift="1">+1s</button></div>
  <div class="syl" id="usl">${U.lines.map((l,i)=>`<div class="sl${i==U.tap?' tap':''}" data-si="${i}"><button class="tm" data-seek="${i}">${tfmt(l.t)}</button><span class="tx">${esc(l.text)}</span><button class="nb" data-adj="${i}" data-d="-0.2" aria-label="Awalkan">−</button><button class="nb" data-adj="${i}" data-d="0.2" aria-label="Lewatkan">+</button></div>`).join('')}</div>`;
  const a2=$('#au2');
  $('#uplay').onclick=()=>{a2.paused?a2.play().catch(()=>{}):a2.pause()};
  $('#utapstart').onclick=()=>{U.tap=0;a2.currentTime=0;a2.play().catch(()=>{});renderSync()};
- $('#utap').onclick=()=>{if(a2.paused){a2.play().catch(()=>{});return}const t=Math.max(0,a2.currentTime-.2);U.lines[U.tap].t=t;
-  for(let k=U.tap+1;k<U.lines.length;k++)if(U.lines[k].t<=U.lines[k-1].t+.3)U.lines[k].t=U.lines[k-1].t+1.5;
+ $('#utap').onclick=()=>{if(a2.paused){a2.play().catch(()=>{});return}const t=Math.max(0,a2.currentTime-.2),d=t-U.lines[U.tap].t;
+  for(let k=U.tap;k<U.lines.length;k++)U.lines[k].t=Math.max(0,U.lines[k].t+d);
+  for(let k=U.tap+1;k<U.lines.length;k++)if(U.lines[k].t<U.lines[k-1].t+.3)U.lines[k].t=U.lines[k-1].t+.3;
   U.tap=Math.min(U.lines.length-1,U.tap+1);renderSyncList()};
+ $$('[data-shift]').forEach(x=>x.onclick=()=>{const d=+x.dataset.shift;U.lines.forEach(l=>l.t=Math.max(0,l.t+d));renderSyncList()});
  $('#usl').onclick=e=>{const sb=e.target.closest('[data-seek]'),ad=e.target.closest('[data-adj]');
   if(sb){const i=+sb.dataset.seek;U.tap=i;a2.currentTime=Math.max(0,U.lines[i].t-2);a2.play().catch(()=>{});renderSyncList()}
   if(ad){const i=+ad.dataset.adj;U.lines[i].t=Math.max(0,U.lines[i].t+ +ad.dataset.d);renderSyncList()}};
