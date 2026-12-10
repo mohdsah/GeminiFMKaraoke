@@ -4,52 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Panel Admin GEMINIFM</title>
-<meta name="claude:search" content="Admin panel for the GEMINIFM Karaoke Studio app. An administrator signs in, uploads songs with MP3 audio and LRC lyrics, sets category and genre, edits, hides or deletes songs in the online collection. Dark neon purple mobile layout.">
+<meta name="claude:search" content="Admin panel for the GEMINIFM Karaoke Studio app. The administrator approves or rejects songs uploaded by subscribers, previews audio and lyrics, edits or hides songs, and activates subscriptions for registered users. Dark neon purple mobile layout.">
 <style>
 /* VOICE: calm control room for the karaoke catalogue
    IDEA: a studio librarian's console
-   PICTURE: stat tiles and a clean song list with upload form
+   PICTURE: stat tiles, an approval queue and a member list
    COLOUR and TYPE: same violet night and purple accent as the app; Barlow Condensed headings
-   LAYOUT: phone column, login card, then tabs Lagu / Muat Naik */
+   LAYOUT: phone column, login card, then tabs Menunggu / Lagu / Pengguna */
 @font-face{font-family:"Barlow Condensed";font-weight:600;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:700;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:Barlow;font-weight:400;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Russo One";src:url(fonts/russo-one-latin-400-normal.woff2) format("woff2")}
-:root{--bg:#0a0416;--card:#1b1035;--card2:#251648;--ink:#fff;--mut:#b5a6d8;--line:rgba(255,255,255,.09);--pri:#7b2cff;--pri2:#c43bff;--yel:#ffd21e}
+:root{--bg:#0a0416;--card:#1b1035;--card2:#251648;--ink:#fff;--mut:#b5a6d8;--line:rgba(255,255,255,.09);--pri:#7b2cff;--pri2:#c43bff;--yel:#ffd21e;--ok:#3be26a;--bad:#ff3b5c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(120% 50% at 50% 0,#160a2e,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .wrap{max-width:560px;margin:0 auto;padding:0 14px 40px}
 .top{display:flex;align-items:center;gap:8px;min-height:60px}
 .top h1{flex:1;margin:0;font:700 22px "Barlow Condensed",sans-serif;text-align:center}
-.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;font-size:22px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.ib{min-width:44px;height:44px;display:grid;place-items:center;border-radius:12px;font-size:22px;padding:0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 h2{font:700 20px "Barlow Condensed",sans-serif;margin:0 0 10px}
 label{display:block;font:600 15px "Barlow Condensed",sans-serif;margin:10px 0 4px;color:var(--mut)}
 input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:12px;font:16px Barlow,sans-serif;padding:11px 12px;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--pri2)}
-textarea{min-height:120px;font:14px/1.4 ui-monospace,monospace;resize:vertical}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:13px;font:600 17px "Barlow Condensed",sans-serif;color:#fff;width:100%;margin-top:12px}
-.bp{background:linear-gradient(180deg,var(--pri2),var(--pri));box-shadow:0 0 16px rgba(170,60,255,.45)}
-.ghost{background:var(--card2);border:1px solid var(--line)}
-.br{background:linear-gradient(180deg,#ff3550,#d8102e)}
+textarea{min-height:140px;font:14px/1.4 ui-monospace,monospace;resize:vertical}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border-radius:12px;font:600 16px "Barlow Condensed",sans-serif;color:#fff;width:100%;margin-top:10px}
+.bp{background:linear-gradient(180deg,var(--pri2),var(--pri))}.ghost{background:var(--card2);border:1px solid var(--line)}.bg{background:linear-gradient(180deg,#3be26a,#16a34a);color:#062a12}.br{background:linear-gradient(180deg,#ff3550,#d8102e)}
 .btn:disabled{opacity:.5}
-.msg{padding:10px 12px;border-radius:12px;font-size:14px;margin-top:10px;display:none}
-.msg.on{display:block}.msg.err{background:rgba(255,59,92,.15);color:#ff8aa0}.msg.ok{background:rgba(59,226,106,.15);color:#7cf0a0}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
-.stat b{display:block;font:700 28px "Barlow Condensed",sans-serif;color:var(--yel)}.stat span{font-size:13px;color:var(--mut)}
+.msg{padding:10px 12px;border-radius:12px;font-size:14px;margin-top:10px;display:none}.msg.on{display:block}.msg.err{background:rgba(255,59,92,.15);color:#ff8aa0}.msg.ok{background:rgba(59,226,106,.15);color:#7cf0a0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
+.stat b{display:block;font:700 26px "Barlow Condensed",sans-serif;color:var(--yel)}.stat span{font-size:12px;color:var(--mut)}
 .tabs{display:flex;background:var(--card);border-radius:12px;padding:4px;margin-bottom:12px;border:1px solid var(--line)}
-.tabs button{flex:1;min-height:42px;border-radius:9px;font:600 16px "Barlow Condensed",sans-serif;color:var(--mut)}
+.tabs button{flex:1;min-height:42px;border-radius:9px;font:600 15px "Barlow Condensed",sans-serif;color:var(--mut)}
 .tabs button.on{background:linear-gradient(180deg,var(--pri2),var(--pri));color:#fff}
-.song{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-.song .m{flex:1}.song b{font:600 17px "Barlow Condensed",sans-serif;display:block}.song small{color:var(--mut);font-size:13px}
-.pill{font:600 12px Barlow;padding:1px 8px;border-radius:8px;background:rgba(196,59,255,.2);color:var(--pri2)}
-.pill.off{background:rgba(255,59,92,.18);color:#ff8aa0}
-.sm{min-height:40px;padding:0 12px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font:600 14px "Barlow Condensed",sans-serif}
-.bar{height:8px;border-radius:4px;background:rgba(150,130,200,.3);overflow:hidden;margin-top:10px;display:none}.bar.on{display:block}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri),var(--pri2))}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tabs em{font-style:normal;background:var(--bad);color:#fff;border-radius:9px;padding:0 6px;font-size:12px;margin-left:4px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row .m{flex:1}.row b{font:600 17px "Barlow Condensed",sans-serif;display:block}.row small{color:var(--mut);font-size:13px;display:block}
+.pill{font:600 12px Barlow;padding:1px 8px;border-radius:8px;background:rgba(196,59,255,.2);color:var(--pri2);display:inline-block;margin:3px 4px 0 0}
+.pill.off{background:rgba(255,59,92,.18);color:#ff8aa0}.pill.ok{background:rgba(59,226,106,.18);color:var(--ok)}.pill.sub{background:rgba(255,210,30,.18);color:var(--yel)}
+.sm{min-height:40px;padding:0 12px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font:600 14px "Barlow Condensed",sans-serif;flex:none}
+.pend{background:var(--card);border:1px solid rgba(255,210,30,.35);border-radius:16px;padding:14px;margin-bottom:12px}
+.pend audio{width:100%;margin-top:8px}
+.pend pre{white-space:pre-wrap;max-height:180px;overflow:auto;background:var(--card2);border-radius:10px;padding:8px;font:12px/1.4 ui-monospace,monospace;color:var(--mut);margin:8px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .note{font-size:13px;color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:24px 10px}
 .logo{font:400 30px "Russo One",sans-serif;font-style:italic;text-align:center;color:#e4d6ff;text-shadow:0 0 12px rgba(200,80,255,.6);margin:18px 0 4px}
 .dlg{position:fixed;inset:0;background:rgba(5,2,12,.75);display:none;align-items:flex-end;justify-content:center;z-index:9}
 .dlg.on{display:flex}.dlg>div{width:100%;max-width:560px;max-height:90vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:18px 16px 24px;border-top:1px solid rgba(200,90,255,.5)}
@@ -57,120 +59,95 @@ textarea{min-height:120px;font:14px/1.4 ui-monospace,monospace;resize:vertical}
 </head>
 <body>
 <div class="wrap">
- <div class="top"><button class="ib" id="back" aria-label="Kembali ke app">‹</button><h1>Panel Admin</h1><button class="ib" id="logout" aria-label="Log keluar" style="visibility:hidden;font-size:15px;width:auto;padding:0 8px">Keluar</button></div>
+ <div class="top"><button class="ib" id="back" aria-label="Kembali ke app">‹</button><h1>Panel Admin</h1><button class="ib" id="logout" style="visibility:hidden;font-size:15px">Keluar</button></div>
 
  <section id="login">
   <div class="logo">GEMINIFM</div>
-  <p class="note" style="text-align:center;margin-top:0">Urus koleksi lagu online untuk semua pengguna app</p>
-  <div class="card">
-   <h2 id="ltitle">Log Masuk Admin</h2>
-   <form id="lform">
-    <label for="em">Emel</label><input id="em" type="email" autocomplete="username" required>
-    <label for="pw">Kata laluan</label><input id="pw" type="password" autocomplete="current-password" minlength="6" required>
-    <button class="btn bp" id="lbtn">Log Masuk</button>
-   </form>
-   <button class="btn ghost" id="toggleSign">Kali pertama? Daftar akaun admin</button>
+  <p class="note" style="text-align:center;margin-top:0">Hanya akaun admin boleh masuk</p>
+  <form class="card" id="lform">
+   <h2>Log Masuk Admin</h2>
+   <label for="em">Emel</label><input id="em" type="email" autocomplete="username" required>
+   <label for="pw">Kata laluan</label><input id="pw" type="password" autocomplete="current-password" minlength="6" required>
+   <button class="btn bp" id="lbtn">Log Masuk</button>
    <div class="msg" id="lmsg"></div>
-  </div>
+  </form>
  </section>
 
  <section id="panel" hidden>
-  <div class="stats"><div class="stat"><b id="stN">0</b><span>Lagu</span></div><div class="stat"><b id="stA">0</b><span>Aktif</span></div><div class="stat"><b id="stP">0</b><span>Kali main</span></div></div>
-  <div class="tabs"><button data-tab="list" class="on">Senarai Lagu</button><button data-tab="up">Muat Naik</button></div>
-
-  <div id="tlist">
-   <input id="q" type="search" placeholder="Cari tajuk atau penyanyi..." autocomplete="off">
-   <div class="card" style="margin-top:10px;padding:6px 14px" id="list"></div>
-  </div>
-
-  <div id="tup" hidden>
-   <form class="card" id="uform">
-    <h2>Tambah Lagu Baharu</h2>
-    <label for="fa">Fail audio (MP3 / M4A, maks 50 MB)</label><input id="fa" type="file" accept="audio/*" required>
-    <label for="fl">Fail lirik .lrc (pilihan)</label><input id="fl" type="file" accept=".lrc,.txt">
-    <label for="ti">Tajuk</label><input id="ti" required maxlength="120">
-    <label for="ar">Penyanyi</label><input id="ar" maxlength="120">
-    <div class="two"><div><label for="ca">Kategori</label><select id="ca"></select></div><div><label for="ge">Genre</label><input id="ge" list="genres" value="Pop" maxlength="40"><datalist id="genres"></datalist></div></div>
-    <label for="ly">Lirik LRC (boleh tampal terus)</label><textarea id="ly" placeholder="[00:12.00]Baris pertama lirik&#10;[00:16.50]Baris kedua lirik"></textarea>
-    <p class="note">Tips: nama fail "Penyanyi - Tajuk.mp3" akan mengisi tajuk dan penyanyi secara automatik.</p>
-    <button class="btn bp" id="ubtn">Muat Naik Lagu</button>
-    <div class="bar" id="ubar"><i></i></div>
-    <div class="msg" id="umsg"></div>
-   </form>
-  </div>
+  <div class="stats"><div class="stat"><b id="stN">0</b><span>Lagu</span></div><div class="stat"><b id="stW">0</b><span>Menunggu</span></div><div class="stat"><b id="stU">0</b><span>Ahli</span></div><div class="stat"><b id="stS">0</b><span>Pelanggan</span></div></div>
+  <div class="tabs"><button data-tab="pend" class="on">Menunggu<em id="pc" hidden></em></button><button data-tab="songs">Lagu</button><button data-tab="users">Pengguna</button></div>
+  <div id="tpend"></div>
+  <div id="tsongs" hidden><input id="q" type="search" placeholder="Cari tajuk atau penyanyi..." autocomplete="off"><div class="card" style="margin-top:10px;padding:4px 14px" id="list"></div><button class="btn bp" id="toUpload">+ Muat Naik Lagu (MP3 + lirik → LRC automatik)</button></div>
+  <div id="tusers" hidden><input id="uq" type="search" placeholder="Cari nama atau emel..." autocomplete="off"><div class="card" style="margin-top:10px;padding:4px 14px" id="ulist"></div></div>
  </section>
 </div>
 <div class="dlg" id="dlg"><div id="dlgc"></div></div>
 
+<script src="sb.js"></script>
 <script>
 {
-const SB={url:'https://gvwxmwhlxfnkgsmkcxmx.supabase.co',key:'sb_publishable_DgxzsJAnBoB_E-aWcbn64g_L_5I7ViE'};
-const CATS=['Melayu','Inggeris','Mandarin','Indonesia','Korean','Lain-lain'],GEN=['Pop','Rock','Balada','Dangdut','Dance','Jazz','Hip Hop','R&B','Irama Malaysia','Nasyid','Klasik'];
+const CATS=['Melayu','Inggeris','Mandarin','Indonesia','Korean','Lain-lain'];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t|0);return String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
-let ses=null,songs=[],signup=false;
-try{ses=JSON.parse(localStorage.getItem('gfm-admin')||'null')}catch(e){}
-const keep=()=>{try{ses?localStorage.setItem('gfm-admin',JSON.stringify(ses)):localStorage.removeItem('gfm-admin')}catch(e){}};
+const dt=d=>d?new Date(d).toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'}):'';
+const api=SBX.api;let songs=[],users=[],tab='pend';
 function msg(id,text,ok){const m=$(id);m.textContent=text;m.className='msg on '+(ok?'ok':'err')}
-
-/* ---- auth ---- */
-async function auth(path,body){const r=await fetch(SB.url+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||('Ralat '+r.status));return j}
-async function refreshTok(){if(!ses?.refresh_token)throw new Error('Sesi tamat');const j=await auth('token?grant_type=refresh_token',{refresh_token:ses.refresh_token});ses={access_token:j.access_token,refresh_token:j.refresh_token,email:j.user?.email,exp:Date.now()+j.expires_in*1000};keep()}
-async function api(path,opt={}){if(ses&&Date.now()>ses.exp-60000)await refreshTok();
- const r=await fetch(SB.url+path,{...opt,headers:{apikey:SB.key,Authorization:'Bearer '+ses.access_token,...(opt.headers||{})}});
- if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||j.msg||j.error||('Ralat '+r.status))}return r.status==204?null:r.json().catch(()=>null)}
-
-$('#toggleSign').onclick=()=>{signup=!signup;$('#ltitle').textContent=signup?'Daftar Akaun Admin':'Log Masuk Admin';$('#lbtn').textContent=signup?'Daftar':'Log Masuk';$('#toggleSign').textContent=signup?'Sudah ada akaun? Log masuk':'Kali pertama? Daftar akaun admin';$('#pw').autocomplete=signup?'new-password':'current-password'};
-$('#lform').onsubmit=async e=>{e.preventDefault();const em=$('#em').value.trim(),pw=$('#pw').value;$('#lbtn').disabled=true;
- try{if(signup){const j=await auth('signup',{email:em,password:pw});if(!j.access_token){msg('#lmsg','Akaun dicipta. Sila semak emel anda dan tekan pautan pengesahan, kemudian log masuk di sini.',true);$('#toggleSign').click();return}ses={access_token:j.access_token,refresh_token:j.refresh_token,email:em,exp:Date.now()+j.expires_in*1000}}
-  else{const j=await auth('token?grant_type=password',{email:em,password:pw});ses={access_token:j.access_token,refresh_token:j.refresh_token,email:j.user?.email,exp:Date.now()+j.expires_in*1000}}
-  keep();await enter()}catch(err){msg('#lmsg',/invalid login/i.test(err.message)?'Emel atau kata laluan salah.':/not confirmed/i.test(err.message)?'Emel belum disahkan. Semak peti masuk emel anda.':err.message)}finally{$('#lbtn').disabled=false}};
-async function enter(){const ok=await api('/rest/v1/rpc/is_admin',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
- if(!ok){msg('#lmsg','Akaun '+ses.email+' bukan admin. Hubungi pemilik app.');ses=null;keep();return}
- $('#login').hidden=true;$('#panel').hidden=false;$('#logout').style.visibility='visible';await load()}
-$('#logout').onclick=()=>{ses=null;keep();location.reload()};
+const close=()=>$('#dlg').classList.remove('on');
+$('#dlg').onclick=e=>{if(e.target.id=='dlg')close()};
+window.gfmBack=()=>{if($('#dlg').classList.contains('on')){close();return true}location.href='index.html';return true};
 $('#back').onclick=()=>{location.href='index.html'};
+$('#logout').onclick=()=>{SBX.signOut();location.reload()};
+$('#toUpload').onclick=()=>{location.href='index.html#upload'};
 
-/* ---- list ---- */
-async function load(){songs=await api('/rest/v1/songs?select=*&order=created_at.desc');stats();render()}
-function stats(){$('#stN').textContent=songs.length;$('#stA').textContent=songs.filter(s=>s.active).length;$('#stP').textContent=songs.reduce((a,s)=>a+s.plays,0)}
-function render(){const q=$('#q').value.trim().toLowerCase(),a=songs.filter(s=>(s.title+' '+s.artist).toLowerCase().includes(q));
- $('#list').innerHTML=a.length?a.map(s=>`<div class="song"><div class="m"><b>${esc(s.title)}</b><small>${esc(s.artist)} · ${esc(s.category)} · ${esc(s.genre)}${s.duration?' · '+fmt(s.duration):''} · ${s.plays} main</small><div style="margin-top:4px"><span class="pill${s.active?'':' off'}">${s.active?'Aktif':'Tersembunyi'}</span> ${s.lrc?'<span class="pill">Lirik ✓</span>':'<span class="pill off">Tiada lirik</span>'}</div></div><button class="sm" data-edit="${s.id}">Edit</button></div>`).join(''):'<p class="note" style="text-align:center;padding:20px 0">Belum ada lagu. Tekan tab Muat Naik untuk tambah lagu pertama.</p>'}
-$('#q').oninput=render;
-$$('[data-tab]').forEach(b=>b.onclick=()=>{$$('[data-tab]').forEach(x=>x.classList.toggle('on',x==b));$('#tlist').hidden=b.dataset.tab!='list';$('#tup').hidden=b.dataset.tab!='up'});
+$('#lform').onsubmit=async e=>{e.preventDefault();$('#lbtn').disabled=true;try{await SBX.signIn($('#em').value.trim(),$('#pw').value);await enter()}catch(err){msg('#lmsg',err.message)}finally{$('#lbtn').disabled=false}};
+async function enter(){const p=await SBX.loadProfile();if(!p?.admin){msg('#lmsg','Akaun '+(SBX.ses?.email||'')+' bukan admin.');return}
+ $('#login').hidden=true;$('#panel').hidden=false;$('#logout').style.visibility='visible';await load()}
+async function load(){[songs,users]=await Promise.all([api('/rest/v1/songs?select=*,profiles(name,email)&order=created_at.desc'),api('/rest/v1/profiles?select=*&order=created_at.desc')]);render()}
+function render(){const pend=songs.filter(s=>s.status=='pending'),now=new Date();
+ $('#stN').textContent=songs.filter(s=>s.status=='approved').length;$('#stW').textContent=pend.length;$('#stU').textContent=users.length;$('#stS').textContent=users.filter(u=>u.sub_until&&new Date(u.sub_until)>now).length;
+ $('#pc').hidden=!pend.length;$('#pc').textContent=pend.length;
+ $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab==tab));['pend','songs','users'].forEach(k=>$('#t'+k).hidden=k!=tab);
+ if(tab=='pend')renderPend(pend);if(tab=='songs')renderSongs();if(tab=='users')renderUsers()}
+$$('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
 
-/* ---- edit ---- */
-const opts=(arr,v)=>arr.map(c=>`<option${c==v?' selected':''}>${esc(c)}</option>`).join('');
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-edit]');if(!b)return;const s=songs.find(x=>x.id==b.dataset.edit);
- $('#dlgc').innerHTML=`<h2>Edit Lagu</h2><label>Tajuk</label><input id="eT" value="${esc(s.title)}"><label>Penyanyi</label><input id="eA" value="${esc(s.artist)}"><div class="two"><div><label>Kategori</label><select id="eC">${opts(CATS,s.category)}</select></div><div><label>Genre</label><input id="eG" list="genres" value="${esc(s.genre)}"></div></div><label>Lirik LRC</label><textarea id="eL">${esc(s.lrc||'')}</textarea><label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="eV" ${s.active?'checked':''} style="width:22px;height:22px"> Papar dalam app (aktif)</label><div class="two"><button class="btn ghost" id="eX">Batal</button><button class="btn bp" id="eS">Simpan</button></div><button class="btn br" id="eD">Padam lagu ini</button><div class="msg" id="emsg"></div>`;
- $('#dlg').classList.add('on');
- $('#eX').onclick=()=>$('#dlg').classList.remove('on');
- $('#eS').onclick=async()=>{try{const [r]=await api('/rest/v1/songs?id=eq.'+s.id,{method:'PATCH',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({title:$('#eT').value.trim(),artist:$('#eA').value.trim(),category:$('#eC').value,genre:$('#eG').value.trim()||'Pop',lrc:$('#eL').value.trim()||null,active:$('#eV').checked})});Object.assign(s,r);stats();render();$('#dlg').classList.remove('on')}catch(err){msg('#emsg',err.message)}};
- $('#eD').onclick=async()=>{if($('#eD').dataset.sure!='1'){$('#eD').dataset.sure='1';$('#eD').textContent='Tekan sekali lagi untuk sahkan padam';return}
-  try{await api('/storage/v1/object/songs',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes:[s.audio_path]})});await api('/rest/v1/songs?id=eq.'+s.id,{method:'DELETE'});songs=songs.filter(x=>x!=s);stats();render();$('#dlg').classList.remove('on')}catch(err){msg('#emsg',err.message)}}});
-$('#dlg').onclick=e=>{if(e.target.id=='dlg')$('#dlg').classList.remove('on')};
+function renderPend(pend){$('#tpend').innerHTML=pend.length?pend.map(s=>`<div class="pend"><b style="font:700 19px 'Barlow Condensed',sans-serif">${esc(s.title)}</b><div class="note">${esc(s.artist)} · ${esc(s.category)} · ${esc(s.genre)}${s.duration?' · '+fmt(s.duration):''}</div><div class="note">Dimuat naik oleh ${esc(s.profiles?.name||'')} (${esc(s.profiles?.email||'?')}) · ${dt(s.created_at)}</div>
+ <button class="btn ghost" data-listen="${esc(s.audio_path)}">▶ Dengar lagu</button><details><summary class="note" style="margin-top:8px;cursor:pointer">Lihat lirik LRC (${(s.lrc||'').split('\n').filter(l=>/^\[\d/.test(l)).length} baris)</summary><pre>${esc(s.lrc||'(tiada lirik)')}</pre></details>
+ <div class="three" style="margin-top:4px"><button class="btn bg" data-ok="${s.id}">✓ Lulus</button><button class="btn ghost" data-edit="${s.id}">Edit</button><button class="btn br" data-no="${s.id}">✕ Tolak</button></div></div>`).join(''):'<div class="card empty">Tiada lagu menunggu kelulusan. 🎉</div>'}
+function alertMsg(t){$('#dlgc').innerHTML=`<p>${esc(t)}</p><button class="btn ghost" id="cx">Tutup</button>`;$('#dlg').classList.add('on');$('#cx').onclick=close}
+async function setStatus(id,status){try{const [r]=await api('/rest/v1/songs?id=eq.'+id,{method:'PATCH',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({status,active:true})});Object.assign(songs.find(s=>s.id==id),r);render()}catch(e){alertMsg(e.message)}}
 
-/* ---- upload ---- */
-$('#ca').innerHTML=opts(CATS,'Melayu');$('#genres').innerHTML=GEN.map(g=>`<option value="${esc(g)}">`).join('');
-$('#fa').onchange=()=>{const f=$('#fa').files[0];if(!f)return;const n=f.name.replace(/\.[^.]+$/,''),p=n.split(' - ');if(!$('#ti').value)$('#ti').value=(p[1]||p[0]).trim();if(!$('#ar').value&&p[1])$('#ar').value=p[0].trim()};
-$('#fl').onchange=async()=>{const f=$('#fl').files[0];if(!f)return;const txt=await f.text();$('#ly').value=txt;const ti=txt.match(/^\[ti:(.*)\]/im),ar=txt.match(/^\[ar:(.*)\]/im);if(ti&&!$('#ti').value)$('#ti').value=ti[1].trim();if(ar&&!$('#ar').value)$('#ar').value=ar[1].trim()};
-function putFile(path,file){return new Promise(async(res,rej)=>{if(Date.now()>ses.exp-60000)await refreshTok().catch(rej);const x=new XMLHttpRequest();x.open('POST',SB.url+'/storage/v1/object/songs/'+path.split('/').map(encodeURIComponent).join('/'));
- x.setRequestHeader('apikey',SB.key);x.setRequestHeader('Authorization','Bearer '+ses.access_token);x.setRequestHeader('Content-Type',file.type||'audio/mpeg');x.setRequestHeader('x-upsert','false');
- x.upload.onprogress=e=>{if(e.lengthComputable)$('#ubar i').style.width=(e.loaded/e.total*100)+'%'};x.onload=()=>x.status<300?res():rej(new Error('Muat naik gagal ('+x.status+'): '+x.responseText.slice(0,120)));x.onerror=()=>rej(new Error('Rangkaian terputus'));x.send(file)})}
-$('#uform').onsubmit=async e=>{e.preventDefault();const f=$('#fa').files[0];if(!f)return;if(f.size>52428800)return msg('#umsg','Fail melebihi 50 MB.');
- $('#ubtn').disabled=true;$('#ubar').classList.add('on');$('#ubar i').style.width='0';$('#umsg').className='msg';
- try{const dur=await new Promise(r=>{const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>r(Math.round(a.duration)||null);a.onerror=()=>r(null);a.src=URL.createObjectURL(f)});
-  const ext=(f.name.match(/\.[a-z0-9]+$/i)||['.mp3'])[0].toLowerCase(),safe=($('#ti').value||'lagu').normalize('NFKD').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase().slice(0,60)||'lagu';
-  const path=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36))+'/'+safe+ext;
-  await putFile(path,f);
-  const [row]=await api('/rest/v1/songs',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({title:$('#ti').value.trim(),artist:$('#ar').value.trim(),category:$('#ca').value,genre:$('#ge').value.trim()||'Pop',lrc:$('#ly').value.trim()||null,audio_path:path,duration:dur,size_bytes:f.size})});
-  songs.unshift(row);stats();render();msg('#umsg','✓ "'+row.title+'" sudah ada dalam app untuk semua pengguna.',true);
-  $('#uform').reset();$('#ge').value='Pop'}
- catch(err){msg('#umsg',err.message)}finally{$('#ubtn').disabled=false;setTimeout(()=>$('#ubar').classList.remove('on'),800)}};
+function renderSongs(){const q=$('#q').value.trim().toLowerCase(),a=songs.filter(s=>s.status!='pending'&&(s.title+' '+s.artist).toLowerCase().includes(q));
+ $('#list').innerHTML=a.length?a.map(s=>`<div class="row"><div class="m"><b>${esc(s.title)}</b><small>${esc(s.artist)} · ${esc(s.category)} · ${esc(s.genre)}${s.duration?' · '+fmt(s.duration):''} · ${s.plays} main</small><span class="pill ${s.status=='approved'?(s.active?'ok':'off'):'off'}">${s.status=='rejected'?'Ditolak':s.active?'Aktif':'Tersembunyi'}</span>${s.lrc?'<span class="pill">Lirik ✓</span>':'<span class="pill off">Tiada lirik</span>'}${s.profiles?.email?`<span class="pill">${esc(s.profiles.name||s.profiles.email)}</span>`:''}</div><button class="sm" data-edit="${s.id}">Edit</button></div>`).join(''):'<div class="empty">Tiada lagu.</div>'}
+$('#q').oninput=renderSongs;
 
-window.gfmBack=()=>{if($('#dlg').classList.contains('on')){$('#dlg').classList.remove('on');return true}location.href='index.html';return true};
-if(ses)enter().catch(err=>{ses=null;keep();msg('#lmsg',err.message)});
+function subState(u){if(!u.sub_until)return['Ahli percuma',''];const d=new Date(u.sub_until);return d>new Date()?['Pelanggan hingga '+dt(d),'sub']:['Langganan tamat '+dt(d),'off']}
+function renderUsers(){const q=$('#uq').value.trim().toLowerCase(),a=users.filter(u=>((u.name||'')+' '+(u.email||'')).toLowerCase().includes(q));
+ $('#ulist').innerHTML=a.length?a.map(u=>{const [t,c]=subState(u);return `<div class="row"><div class="m"><b>${esc(u.name||'-')}</b><small>${esc(u.email)} · daftar ${dt(u.created_at)}</small><span class="pill ${c}">${esc(t)}</span></div><button class="sm" data-user="${u.id}">Langganan</button></div>`}).join(''):'<div class="empty">Tiada pengguna.</div>'}
+$('#uq').oninput=renderUsers;
+
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.ok)return setStatus(d.ok,'approved');
+ if(d.no)return setStatus(d.no,'rejected');
+ if(d.listen){try{const u=await SBX.signed(d.listen);$('#dlgc').innerHTML=`<h2>Dengar lagu</h2><audio controls autoplay style="width:100%" src="${esc(u)}"></audio><button class="btn ghost" id="cx">Tutup</button>`;$('#dlg').classList.add('on');$('#cx').onclick=()=>{$('#dlgc').innerHTML='';close()}}catch(err){alertMsg(err.message)}return}
+ if(d.user){const u=users.find(x=>x.id==d.user),[t]=subState(u);
+  $('#dlgc').innerHTML=`<h2>${esc(u.name||u.email)}</h2><p class="note">${esc(u.email)}<br>${esc(t)}</p><label>Tambah tempoh langganan</label><div class="three"><button class="btn bp" data-add="1">+1 bulan</button><button class="btn bp" data-add="3">+3 bulan</button><button class="btn bp" data-add="12">+1 tahun</button></div>
+  <label for="ud">Atau tetapkan tarikh tamat</label><input type="date" id="ud" value="${u.sub_until?new Date(u.sub_until).toISOString().slice(0,10):''}"><button class="btn ghost" data-setdate="1">Simpan tarikh</button>
+  <button class="btn br" data-cancelsub="1">Batalkan langganan</button><div class="msg" id="umsg"></div>`;
+  $('#dlg').classList.add('on');
+  const save=async v=>{try{const [r]=await api('/rest/v1/profiles?id=eq.'+u.id,{method:'PATCH',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({sub_until:v})});Object.assign(u,r);render();close()}catch(err){msg('#umsg',err.message)}};
+  $$('[data-add]').forEach(x=>x.onclick=()=>{const base=u.sub_until&&new Date(u.sub_until)>new Date()?new Date(u.sub_until):new Date();base.setMonth(base.getMonth()+ +x.dataset.add);save(base.toISOString())});
+  $('[data-setdate]').onclick=()=>{const v=$('#ud').value;if(!v)return msg('#umsg','Pilih tarikh.');save(new Date(v+'T23:59:59').toISOString())};
+  $('[data-cancelsub]').onclick=()=>save(null);return}
+ if(d.edit){const s=songs.find(x=>x.id==d.edit);
+  $('#dlgc').innerHTML=`<h2>Edit Lagu</h2><label>Tajuk</label><input id="eT" value="${esc(s.title)}"><label>Penyanyi</label><input id="eA" value="${esc(s.artist)}"><div class="two"><div><label>Kategori</label><select id="eC">${CATS.map(c=>`<option${c==s.category?' selected':''}>${c}</option>`).join('')}</select></div><div><label>Status</label><select id="eS">${[['approved','Diluluskan'],['pending','Menunggu'],['rejected','Ditolak']].map(([k,v])=>`<option value="${k}"${k==s.status?' selected':''}>${v}</option>`).join('')}</select></div></div><label>Genre</label><input id="eG" value="${esc(s.genre)}"><label>Lirik LRC</label><textarea id="eL">${esc(s.lrc||'')}</textarea><label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="eV" ${s.active?'checked':''} style="width:22px;height:22px"> Papar dalam app</label><div class="two"><button class="btn ghost" id="eX">Batal</button><button class="btn bp" id="eSv">Simpan</button></div><button class="btn br" id="eD">Padam lagu ini</button><div class="msg" id="emsg"></div>`;
+  $('#dlg').classList.add('on');$('#eX').onclick=close;
+  $('#eSv').onclick=async()=>{try{const [r]=await api('/rest/v1/songs?id=eq.'+s.id,{method:'PATCH',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({title:$('#eT').value.trim(),artist:$('#eA').value.trim(),category:$('#eC').value,status:$('#eS').value,genre:$('#eG').value.trim()||'Pop',lrc:$('#eL').value.trim()||null,active:$('#eV').checked})});Object.assign(s,r);render();close()}catch(err){msg('#emsg',err.message)}};
+  $('#eD').onclick=async()=>{const x=$('#eD');if(x.dataset.sure!='1'){x.dataset.sure='1';x.textContent='Tekan sekali lagi untuk sahkan padam';return}
+   try{await api('/storage/v1/object/songs',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes:[s.audio_path]})});await api('/rest/v1/songs?id=eq.'+s.id,{method:'DELETE'});songs=songs.filter(y=>y!=s);render();close()}catch(err){msg('#emsg',err.message)}}}
+});
+
+if(SBX.ses)enter().catch(err=>msg('#lmsg',err.message));
 }
 </script>
 </body>

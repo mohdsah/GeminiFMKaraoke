@@ -1,4 +1,9 @@
-# GEMINIFM Karaoke Studio v2.0
+# GEMINIFM Karaoke Studio v2.1
+
+Baharu dalam v2.1: daftar & log masuk, mod Tetamu (lihat sahaja), langganan (diaktifkan admin),
+muat naik pintar untuk pelanggan: MP3 + lirik teks/PDF → masa lirik LRC dijana automatik + editor TAP,
+kelulusan lagu oleh admin, storan lagu peribadi (hanya pengguna log masuk boleh main).
+
 
 Ciri: lirik ikut masa lagu, mikrofon dengan gema, kawalan aras vokal, equalizer 5 jalur,
 carian & kategori, muat turun untuk offline, mod online/offline, Bluetooth, playlist & antrian,

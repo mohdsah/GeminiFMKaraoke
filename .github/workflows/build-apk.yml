@@ -22,12 +22,20 @@ jobs:
             rm -rf package
           done
           ls $GITHUB_WORKSPACE/app/src/main/assets/fonts
+      - name: Sediakan pdf.js (baca lirik PDF)
+        run: |
+          mkdir -p app/src/main/assets/pdfjs /tmp/pdfjs && cd /tmp/pdfjs
+          npm pack pdfjs-dist@4.10.38 --silent
+          tar xzf pdfjs-dist-4.10.38.tgz
+          cp package/legacy/build/pdf.min.mjs $GITHUB_WORKSPACE/app/src/main/assets/pdfjs/pdf.min.js
+          cp package/legacy/build/pdf.worker.min.mjs $GITHUB_WORKSPACE/app/src/main/assets/pdfjs/pdf.worker.min.js
+          ls -la $GITHUB_WORKSPACE/app/src/main/assets/pdfjs
       - name: Bina APK
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon || (sleep 30 && ./gradlew assembleRelease --no-daemon)
-          mv app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/GEMINIFM-Karaoke-v2.0.0.apk
+          mv app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/GEMINIFM-Karaoke-v2.1.0.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: GEMINIFM-Karaoke-APK-v2
+          name: GEMINIFM-Karaoke-APK-v2.1
           path: app/build/outputs/apk/release/*.apk
