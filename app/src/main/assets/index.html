@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GEMINIFM Karaoke Studio</title>
+<meta name="claude:search" content="A working mobile karaoke app called GEMINIFM Karaoke Studio, in Malay with an English option. You pick songs, sing along to lyrics that highlight in time with the music, manage a queue, favourites, history and a popularity chart, and can turn the guide vocal off. Neon purple, dark night-club look with an audio visualizer. You can import your own MP3 with LRC lyric files.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Kaushan+Script&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE: party night, neon karaoke bar, bold and playful
+   IDEA: the app behaves like a karaoke machine's glowing remote/screen
+   PICTURE: chrome mic in headphones, glowing equalizer, live lyric sweep
+   COLOUR and TYPE: deep violet night, electric purple, sharp yellow; Russo One + Kaushan Script + Barlow
+   LAYOUT: phone column, sticky bottom nav, cards and lists as in the user's mockup */
+:root{--bg:#0a0416;--bg2:#140a28;--card:#1b1035;--card2:#241545;--ink:#fff;--mut:#b5a6d8;--line:rgba(255,255,255,.08);--pri:#8b2cff;--pri2:#d13bff;--yel:#ffd21e;--cy:#7ff0ff;--glow:0 0 18px rgba(170,60,255,.55)}
+[data-mode=light]{--bg:#f2ecfd;--bg2:#e7dcfb;--card:#fff;--card2:#f4eefe;--ink:#1c0f36;--mut:#6c5b8f;--line:rgba(40,0,90,.1);--glow:0 0 14px rgba(140,44,255,.3)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#05020c}
+body{font:16px/1.45 Barlow,system-ui,sans-serif;color:var(--ink);overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+svg.i{width:24px;height:24px;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#9aa0ad"/><stop offset=".6" stop-color="#e9ecf2"/><stop offset="1" stop-color="#5b6070"/></linearGradient>
+<linearGradient id="gstars" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1440"/><stop offset=".6" stop-color="#2a3aa8"/><stop offset="1" stop-color="#6a3bd8"/></linearGradient>
+<linearGradient id="gsunset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1680"/><stop offset=".45" stop-color="#ff4f7b"/><stop offset=".75" stop-color="#ffa62b"/><stop offset="1" stop-color="#2a0e3a"/></linearGradient>
+<linearGradient id="grise" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9b3d"/><stop offset=".55" stop-color="#ffcf5a"/><stop offset="1" stop-color="#6b2a8f"/></linearGradient>
+<linearGradient id="ghills" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd4ff"/><stop offset=".6" stop-color="#c6f0ff"/><stop offset="1" stop-color="#3aa860"/></linearGradient>
+<linearGradient id="gneon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b0a5e"/><stop offset=".5" stop-color="#8b2cff"/><stop offset="1" stop-color="#ff3bb3"/></linearGradient>
+<linearGradient id="gstage" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a0d8a"/><stop offset=".6" stop-color="#7a1fd6"/><stop offset="1" stop-color="#1a0638"/></linearGradient>
+<radialGradient id="gbeam" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#d13bff" stop-opacity="0"/></radialGradient>
+</defs>
+<symbol id="logo" viewBox="0 0 100 100">
+ <path d="M17 58a33 33 0 0 1 66 0" fill="none" stroke="url(#chrome)" stroke-width="6" stroke-linecap="round"/>
+ <rect x="8" y="50" width="16" height="30" rx="7" fill="#1b1b24" stroke="#c74bff" stroke-width="2.5"/>
+ <rect x="76" y="50" width="16" height="30" rx="7" fill="#1b1b24" stroke="#c74bff" stroke-width="2.5"/>
+ <rect x="43" y="58" width="14" height="32" rx="5" fill="#3b3f4c" stroke="#8d93a3" stroke-width="1.5"/>
+ <ellipse cx="50" cy="38" rx="19" ry="23" fill="url(#chrome)" stroke="#fff" stroke-width="1"/>
+ <g stroke="#3a3d48" stroke-width="1.6" opacity=".75"><path d="M33 30h34M32 37h36M32 44h36M34 51h32M50 16v45M41 18v41M59 18v41"/></g>
+ <path d="M50 54l3.6 7.3 8 1.2-5.8 5.6 1.4 8-7.2-3.8-7.2 3.8 1.4-8-5.8-5.6 8-1.2z" fill="#ffd21e" stroke="#b37a00" stroke-width="1"/>
+</symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></symbol>
+<symbol id="note" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="19" cy="12" r="2.2" fill="currentColor"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.3 5.1l1.9 1.5-2 3.4-2.3-.9a8 8 0 0 1-2 1.2L15.5 21h-4l-.4-2.4a8 8 0 0 1-2-1.2l-2.3.9-2-3.4 1.9-1.5a8 8 0 0 1 0-2.3L4.8 9.6l2-3.4 2.3.9a8 8 0 0 1 2-1.2L11.5 3h4l.4 2.4a8 8 0 0 1 2 1.2l2.3-.9 2 3.4-1.9 1.5a8 8 0 0 1 0 2.3z" fill="currentColor" fill-rule="evenodd" transform="translate(-1.5 0)"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="starf" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z" fill="currentColor"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2M3 5l2.5 1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><rect x="3" y="12" width="4.5" height="9" rx="1" fill="currentColor"/><rect x="9.8" y="6" width="4.5" height="15" rx="1" fill="currentColor"/><rect x="16.5" y="9" width="4.5" height="12" rx="1" fill="currentColor"/><circle cx="12" cy="2.6" r="1.6" fill="currentColor"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><rect x="5" y="5" width="3" height="14" rx="1" fill="currentColor"/><path d="M19 5v14L9 12z" fill="currentColor"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><rect x="16" y="5" width="3" height="14" rx="1" fill="currentColor"/><path d="M5 5v14l10-7z" fill="currentColor"/></symbol>
+<symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5c4 0 5 10 9 10H20M3 17h3.5c1.6 0 2.6-1.4 3.4-3M13 10c.8-1.7 1.8-3 3.5-3H20M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="M4 12V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3M20 12v3a3 3 0 0 1-3 3H5M8 21l-3-3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="arrowl" viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="micoff" viewBox="0 0 24 24"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor" opacity=".45"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7M4 3l16 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="vol" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="qadd" viewBox="0 0 24 24"><path d="M3 6h13M3 11h13M3 16h8M18 13v8M14 17h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" fill="currentColor"/><path d="M10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M12 11v6" stroke="var(--card)" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1.4" fill="var(--card)"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M9.3 9.3a2.8 2.8 0 1 1 3.8 2.6c-.7.3-1.1.9-1.1 1.6v.6" fill="none" stroke="var(--card)" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.3" fill="var(--card)"/></symbol>
+<symbol id="eq" viewBox="0 0 24 24"><rect x="3" y="10" width="3" height="11" rx="1" fill="currentColor"/><rect x="8" y="4" width="3" height="17" rx="1" fill="currentColor"/><rect x="13" y="8" width="3" height="13" rx="1" fill="currentColor"/><rect x="18" y="13" width="3" height="8" rx="1" fill="currentColor"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" fill="#ff3b5c"/></symbol>
+</svg>
+
+<style>
+#app{position:relative;max-width:480px;margin:0 auto;min-height:100%;height:100dvh;background:radial-gradient(120% 60% at 50% 0,var(--bg2),var(--bg) 60%);display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top)}
+.page{display:none;flex:1;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
+.page.on{display:flex}
+.top{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:60px}
+.top h1{flex:1;margin:0;font:700 22px/1 "Barlow Condensed",sans-serif;text-align:center;letter-spacing:.2px}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--ink)}
+.ib.pri{color:var(--pri2)}
+.gfm{font:400 clamp(26px,8vw,34px)/1 "Russo One",sans-serif;font-style:italic;background:linear-gradient(180deg,#fff 10%,#e4d6ff 45%,#9d6bff 60%,#fff 95%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #4a118f) drop-shadow(0 0 10px rgba(200,80,255,.7));transform:skew(-6deg)}
+.ks{font:400 clamp(20px,6vw,26px)/1 "Kaushan Script",cursive;background:linear-gradient(180deg,#fff3a0,#ffd21e 50%,#ff9d00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #5a1d8a)}
+[data-mode=light] .gfm{filter:drop-shadow(0 2px 0 #4a118f)}
+</style>
+<div id="app" data-mode="dark">
+
+<!-- SPLASH -->
+<style>
+#splash{align-items:center;justify-content:center;text-align:center;gap:8px;background:radial-gradient(70% 45% at 50% 38%,rgba(160,50,255,.55),transparent 70%),linear-gradient(180deg,#120530,#050210)}
+#splash .lg{width:min(62vw,250px);height:min(62vw,250px);filter:drop-shadow(0 0 28px rgba(200,70,255,.8));animation:float 3s ease-in-out infinite}
+#splash .gfm{font-size:clamp(40px,13vw,58px)}#splash .ks{font-size:clamp(32px,10vw,46px);margin-top:-4px}
+.tag{font:400 22px "Kaushan Script",cursive;color:#fff;margin:14px 0 18px;opacity:.92}
+.bars{display:flex;gap:5px;align-items:flex-end;height:70px}
+.bars i{width:9px;border-radius:2px;background:linear-gradient(0deg,#8b2cff,#ff4fd8);animation:eqb 1s ease-in-out infinite alternate}
+.spin{width:34px;height:34px;border-radius:50%;border:4px solid rgba(255,255,255,.15);border-top-color:var(--pri2);animation:sp .8s linear infinite;margin-top:22px}
+#lt{color:#ddd;font-size:15px;min-height:22px}
+@keyframes sp{to{transform:rotate(360deg)}}@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes eqb{from{height:15%}to{height:100%}}
+</style>
+<section class="page on" id="splash" style="color:#fff">
+ <svg class="lg"><use href="#logo"/></svg>
+ <div class="gfm">GEMINIFM</div><div class="ks">Karaoke Studio</div>
+ <div class="tag">Sing · Enjoy · Feel the Music</div>
+ <div class="bars" id="sbars"></div>
+ <div class="spin"></div><div id="lt">Loading...</div>
+</section>
+
+<!-- HOME -->
+<style>
+.brand{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
+.brand svg{width:58px;height:58px;filter:drop-shadow(0 0 8px rgba(200,70,255,.6))}
+.brand .t{flex:1;line-height:1}.brand .gfm{font-size:28px}.brand .ks{font-size:21px;margin-left:16px}
+.banner{margin:6px 14px 12px;border-radius:18px;overflow:hidden;position:relative;aspect-ratio:16/9.4;border:1.5px solid rgba(200,90,255,.6);box-shadow:var(--glow)}
+.banner svg{position:absolute;inset:0;width:100%;height:100%}
+.banner .bt{position:absolute;left:6%;top:16%;transform:rotate(-8deg);font:400 clamp(30px,10vw,44px)/1 "Kaushan Script",cursive;color:#fff;text-shadow:0 3px 0 #3a0b70}
+.banner .bt b{display:block;font-weight:400;color:var(--yel);font-size:.62em;margin:6px 0 0 18%}
+.banner .bt i{display:block;font-style:normal;color:var(--yel);font-size:.62em;margin-left:6%}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
+.tile{height:86px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:600 17px "Barlow Condensed";color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 14px rgba(0,0,0,.3)}
+.tile svg{width:32px;height:32px}
+.t1{background:linear-gradient(160deg,#e04bff,#9b16d8)}.t2{background:linear-gradient(160deg,#2f9bff,#1652e0)}.t3{background:linear-gradient(160deg,#3be26a,#12963a)}.t4{background:linear-gradient(160deg,#ffa12b,#ff5a12)}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px}
+.sh h2{margin:0;font:700 20px "Barlow Condensed"}.sh button{color:var(--mut);font-size:14px;display:flex;align-items:center;min-height:44px}
+.row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px 14px}
+.card{flex:0 0 31%;scroll-snap-align:start;text-align:left}
+.card .art{aspect-ratio:1.2;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.card b{display:block;font:600 15px "Barlow Condensed";margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card small{color:var(--mut);font-size:13px}
+.art svg{width:100%;height:100%;display:block}
+</style>
+<section class="page" id="home">
+ <div class="brand"><svg><use href="#logo"/></svg><div class="t"><div class="gfm">GEMINIFM</div><div class="ks">Karaoke Studio</div></div><button class="ib pri" data-go="settings" aria-label="Tetapan"><svg class="i" style="width:30px;height:30px"><use href="#gear"/></svg></button></div>
+ <div class="banner">
+  <svg viewBox="0 0 320 188" preserveAspectRatio="xMidYMid slice"><rect width="320" height="188" fill="url(#gstage)"/>
+   <path d="M60 0L20 188h90z" fill="url(#gbeam)" opacity=".7"/><path d="M180 0L140 188h110z" fill="url(#gbeam)" opacity=".8"/><path d="M285 0L240 188h80z" fill="url(#gbeam)" opacity=".6"/>
+   <g fill="#fff" opacity=".9"><circle cx="60" cy="8" r="5"/><circle cx="180" cy="8" r="6"/><circle cx="285" cy="8" r="5"/></g>
+   <g opacity=".35" fill="#ff7af0"><circle cx="40" cy="150" r="14"/><circle cx="110" cy="120" r="9"/><circle cx="300" cy="140" r="18"/></g>
+   <g transform="translate(240 70) rotate(18)"><ellipse cx="0" cy="0" rx="20" ry="25" fill="url(#chrome)"/><g stroke="#3a3d48" stroke-width="1.5" opacity=".7"><path d="M-17-8h34M-19 0h38M-17 8h34M0-24v48"/></g><rect x="-7" y="22" width="14" height="70" rx="6" fill="#2a2d38" stroke="#8d93a3"/></g>
+   <g fill="#fff"><path d="M190 40v22a6 6 0 1 1-3-5V40l14-3v5z" opacity=".8"/><path d="M290 100v16a5 5 0 1 1-2.5-4.3V100z" opacity=".6"/></g>
+   <rect y="160" width="320" height="28" fill="#120430" opacity=".7"/>
+  </svg>
+  <div class="bt" id="btxt"></div>
+ </div>
+ <div class="tiles">
+  <button class="tile t1" data-list="all"><svg><use href="#note"/></svg><span data-t="pick"></span></button>
+  <button class="tile t2" data-list="fav"><svg><use href="#starf"/></svg><span data-t="fav"></span></button>
+  <button class="tile t3" data-list="hist"><svg><use href="#clock"/></svg><span data-t="hist"></span></button>
+  <button class="tile t4" data-list="chart"><svg><use href="#chart"/></svg><span data-t="chart"></span></button>
+ </div>
+ <div class="sh"><h2>🔥 <span data-t="popular"></span></h2><button data-list="chart"><span data-t="all"></span><svg class="i" style="width:18px"><use href="#chev"/></svg></button></div>
+ <div class="row" id="poprow"></div>
+</section>
+
+<!-- SONG LIST -->
+<style>
+.srch{margin:0 14px 10px;display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.srch input{flex:1;background:none;border:0;color:var(--ink);font:16px Barlow;height:46px;outline:none}
+.srch svg{color:var(--mut)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 14px 8px}
+.chip{flex:none;padding:0 14px;height:36px;border-radius:18px;background:var(--card2);color:var(--mut);font:600 15px "Barlow Condensed";border:1px solid var(--line)}
+.chip.on{background:var(--pri);color:#fff;border-color:transparent}
+.songs{padding:0 14px}
+.song{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.song .art{width:50px;height:50px;border-radius:8px;overflow:hidden;flex:none}
+.song .m{flex:1;text-align:left;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+.song b{font:600 17px "Barlow Condensed";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song small{color:var(--mut);font-size:14px}
+.pb{width:40px;height:40px;border-radius:50%;background:var(--pri2);color:#fff;display:grid;place-items:center;box-shadow:0 0 12px rgba(209,59,255,.5)}
+.ab{width:40px;height:40px;border-radius:50%;color:var(--mut);display:grid;place-items:center;border:1px solid var(--line)}
+.cnt{font:700 13px "Barlow Condensed";color:var(--yel);min-width:44px;text-align:right}
+.empty{text-align:center;color:var(--mut);padding:40px 20px}
+.imp{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px;min-height:48px;border-radius:12px;border:1.5px dashed rgba(200,90,255,.6);color:var(--pri2);font:600 16px "Barlow Condensed";cursor:pointer}
+.imp input{display:none}
+.note{font-size:13px;color:var(--mut);padding:0 18px 18px;text-align:center}
+</style>
+<section class="page" id="songs">
+ <div class="top"><button class="ib" data-go="home" aria-label="Kembali"><svg class="i"><use href="#arrowl"/></svg></button><h1 id="sltitle"></h1><span class="ib"></span></div>
+ <label class="srch"><svg class="i"><use href="#search"/></svg><input id="q" type="search" autocomplete="off"></label>
+ <div class="chips" id="chips"></div>
+ <div class="songs" id="slist"></div>
+ <label class="imp"><svg class="i"><use href="#upload"/></svg><span data-t="imp"></span><input id="file" type="file" multiple accept="audio/*,.lrc,.txt"></label>
+ <p class="note" data-t="impnote"></p>
+</section>
+
+<!-- PLAYER -->
+<style>
+#player .stage{margin:4px 22px 0;border-radius:18px;overflow:hidden;position:relative;aspect-ratio:1.45;border:2px solid #b84bff;box-shadow:0 0 22px rgba(170,60,255,.6),inset 0 0 0 2px rgba(80,180,255,.25)}
+#player .stage>svg{position:absolute;inset:0;width:100%;height:100%}
+#player .stage .ov{position:absolute;inset:auto 0 0 0;padding:10px 14px;display:flex;align-items:center;gap:8px;background:linear-gradient(0deg,rgba(10,4,22,.85),transparent)}
+#player .stage .ov svg{width:40px;height:40px}.ov .gfm{font-size:20px}.ov .ks{font-size:16px}
+.meta{text-align:center;padding:14px 20px 4px}
+.meta b{display:block;font:700 26px/1.1 "Barlow Condensed"}.meta small{color:var(--mut);font-size:16px}
+.prog{padding:8px 22px 0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--pri2) var(--v,0%),rgba(150,130,200,.3) var(--v,0%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--pri2) var(--v,0%),rgba(150,130,200,.3) var(--v,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#c34bff;margin-top:-7px;box-shadow:0 0 10px #c34bff}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#c34bff}
+.times{display:flex;justify-content:space-between;font:600 14px "Barlow Condensed";color:var(--ink);font-variant-numeric:tabular-nums}
+.ctl{display:flex;align-items:center;justify-content:space-between;padding:8px 22px}
+.ctl .ib svg{width:28px;height:28px}.ctl .ib.on{color:var(--pri2)}
+.ctl .big{width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b65cff,#7b1fe0);display:grid;place-items:center;color:#fff;box-shadow:0 0 0 5px rgba(160,60,255,.25),0 0 24px rgba(170,60,255,.7)}
+.ctl .big svg{width:34px;height:34px}
+.rp1{position:relative}.rp1::after{content:"1";position:absolute;right:6px;top:6px;font:700 10px Barlow;background:var(--pri2);color:#fff;border-radius:6px;padding:0 3px}
+#viz{display:block;width:calc(100% - 40px);height:52px;margin:2px 20px 0}
+.lyr{margin:0 14px;border-radius:16px;background:linear-gradient(180deg,rgba(60,30,110,.35),var(--card));border:1px solid var(--line);padding:16px 14px;min-height:118px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.ly{font:700 clamp(21px,6.4vw,27px)/1.2 "Barlow Condensed";text-wrap:balance}
+.ly.cur{background:linear-gradient(90deg,var(--yel) var(--p,0%),var(--cy) var(--p,0%));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(127,240,255,.35))}
+.ly.nx{font-size:clamp(17px,5vw,21px);color:var(--mut)}
+.ly.ct{color:var(--yel);font-size:20px}
+[data-mode=light] .ly.cur{background:linear-gradient(90deg,#d42fff var(--p,0%),#1d7fa8 var(--p,0%));-webkit-background-clip:text;background-clip:text}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);padding:10px 8px calc(10px + env(safe-area-inset-bottom))}
+.acts button{display:flex;flex-direction:column;align-items:center;gap:3px;font:600 14px "Barlow Condensed";min-height:56px;color:var(--ink)}
+.acts svg{width:28px;height:28px;color:var(--pri2)}
+.acts .on svg{color:var(--yel)}
+#pstat{position:absolute;inset:0;display:none;place-items:center;background:rgba(10,4,22,.7);font:600 18px "Barlow Condensed";color:#fff}
+</style>
+<section class="page" id="player">
+ <div class="top"><button class="ib" id="pback" aria-label="Kembali"><svg class="i"><use href="#back"/></svg></button><h1 data-t="np"></h1><button class="ib pri" id="vizbtn" aria-label="Gaya visualizer"><svg class="i"><use href="#eq"/></svg></button></div>
+ <div class="stage"><svg id="bigart" viewBox="0 0 100 69" preserveAspectRatio="xMidYMid slice"></svg><div class="ov"><svg><use href="#logo"/></svg><div><div class="gfm">GEMINIFM</div><div class="ks">Karaoke Studio</div></div></div><div id="pstat"></div></div>
+ <div class="meta"><b id="ptitle">—</b><small id="partist"></small></div>
+ <div class="prog"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Kedudukan lagu"><div class="times"><span id="tcur">00:00</span><span id="tdur">00:00</span></div></div>
+ <div class="ctl">
+  <button class="ib" id="shuf" aria-label="Rawak"><svg><use href="#shuffle"/></svg></button>
+  <button class="ib" id="prevb" aria-label="Sebelum"><svg><use href="#prev"/></svg></button>
+  <button class="big" id="ppb" aria-label="Main/Jeda"><svg><use href="#play"/></svg></button>
+  <button class="ib" id="nextb" aria-label="Seterusnya"><svg><use href="#next"/></svg></button>
+  <button class="ib" id="rep" aria-label="Ulang"><svg><use href="#repeat"/></svg></button>
+ </div>
+ <canvas id="viz"></canvas>
+ <div class="lyr" id="lyr"><div class="ly nx">♪</div></div>
+ <div class="acts">
+  <button id="bvoc"><svg><use href="#mic"/></svg><span data-t="vocal"></span></button>
+  <button id="bvol"><svg><use href="#vol"/></svg><span data-t="vol"></span></button>
+  <button id="bfav"><svg><use href="#star"/></svg><span data-t="favb"></span></button>
+  <button data-go="queue"><svg><use href="#qadd"/></svg><span data-t="queueb"></span></button>
+ </div>
+</section>
+
+<!-- QUEUE -->
+<style>
+.qi{display:flex;align-items:center;gap:6px;margin:0 14px;border-bottom:1px solid var(--line)}
+.qi.cur{background:linear-gradient(90deg,rgba(139,44,255,.25),transparent);border-radius:10px}
+.qi .n{width:34px;text-align:center;font:600 20px "Barlow Condensed";color:var(--mut);border-right:1px solid var(--line)}
+.qi .m{flex:1;text-align:left;padding:12px 8px;display:flex;flex-direction:column}
+.qi b{font:600 19px "Barlow Condensed"}.qi small{color:var(--mut)}
+.qi .eqi{color:var(--pri2)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 14px 0;min-height:50px;border-radius:12px;font:600 17px "Barlow Condensed";color:#fff}
+.bp{background:linear-gradient(180deg,#7a3bff,#5b14e0);box-shadow:0 0 14px rgba(110,40,255,.5)}
+.br{background:linear-gradient(180deg,#ff3550,#d8102e)}
+</style>
+<section class="page" id="queue">
+ <div class="top"><button class="ib" data-go="home" aria-label="Kembali"><svg class="i"><use href="#arrowl"/></svg></button><h1 data-t="qt"></h1><button class="ib" id="qclr2" style="color:#ff3b5c" aria-label="Kosongkan"><svg class="i"><use href="#trash"/></svg></button></div>
+ <div id="qlist"></div>
+ <button class="btn bp" data-list="all"><svg class="i"><use href="#plus"/></svg><span data-t="add"></span></button>
+ <button class="btn br" id="qclr"><svg class="i"><use href="#trash"/></svg><span data-t="clear"></span></button>
+ <div style="height:20px"></div>
+</section>
+
+<!-- SETTINGS -->
+<style>
+.grp{margin:6px 14px 12px;background:var(--card);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.it{display:flex;align-items:center;gap:14px;width:100%;padding:0 14px;min-height:56px;border-bottom:1px solid var(--line);text-align:left;font:600 17px "Barlow Condensed"}
+.it:last-child{border:0}.it span{flex:1}.it em{font-style:normal;color:var(--mut);font-weight:500}
+.it svg.i{color:var(--ink)}
+.sw{width:46px;height:28px;border-radius:14px;background:rgba(150,130,200,.35);position:relative;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--pri2)}.sw.on::after{left:21px}
+</style>
+<section class="page" id="settings">
+ <div class="top"><button class="ib" data-go="home" aria-label="Kembali"><svg class="i"><use href="#arrowl"/></svg></button><h1 data-t="set"></h1><span class="ib"></span></div>
+ <div class="grp">
+  <button class="it" id="sdark"><svg class="i"><use href="#moon"/></svg><span data-t="dark"></span><i class="sw"></i></button>
+  <button class="it" id="sql"><svg class="i"><use href="#vol"/></svg><span data-t="ql"></span><em></em><svg class="i" style="width:18px"><use href="#chev"/></svg></button>
+  <button class="it" id="slang"><svg class="i"><use href="#globe"/></svg><span data-t="lang"></span><em></em><svg class="i" style="width:18px"><use href="#chev"/></svg></button>
+  <button class="it" id="snot"><svg class="i"><use href="#bell"/></svg><span data-t="notif"></span><i class="sw"></i></button>
+ </div>
+ <div class="grp">
+  <button class="it" data-go="about"><svg class="i"><use href="#info"/></svg><span data-t="about"></span><svg class="i" style="width:18px"><use href="#chev"/></svg></button>
+  <button class="it" id="shelp"><svg class="i"><use href="#help"/></svg><span data-t="help"></span><svg class="i" style="width:18px"><use href="#chev"/></svg></button>
+ </div>
+</section>
+
+<!-- ABOUT -->
+<style>
+#about{align-items:center;text-align:center}
+#about .lg{width:200px;height:200px;margin-top:10px;filter:drop-shadow(0 0 24px rgba(200,70,255,.75))}
+#about .gfm{font-size:40px}#about .ks{font-size:32px}
+#about h3{margin:16px 0 2px;font:700 20px "Barlow Condensed"}#about p{margin:2px 20px;color:var(--mut)}
+#about .btn{width:calc(100% - 60px);margin-top:22px}
+</style>
+<section class="page" id="about">
+ <div class="top" style="width:100%"><button class="ib" data-go="settings" aria-label="Kembali"><svg class="i"><use href="#arrowl"/></svg></button><h1 data-t="aboutT"></h1><span class="ib"></span></div>
+ <svg class="lg"><use href="#logo"/></svg>
+ <div class="gfm">GEMINIFM</div><div class="ks">Karaoke Studio</div>
+ <h3>GEMINIFM Karaoke Studio</h3><p>Version 1.0.0</p>
+ <p class="tag" style="color:var(--ink);margin:10px 0">Sing · Enjoy · Feel the Music</p>
+ <p style="font-size:14px"><span data-t="built"></span> <svg class="i" style="width:16px;height:16px;vertical-align:-3px"><use href="#heart"/></svg><br><span data-t="built2"></span></p>
+ <button class="btn bp" data-go="home" data-t="thanks"></button>
+</section>
+
+<!-- MINI + NAV -->
+<style>
+#mini{display:none;align-items:center;gap:10px;margin:0 10px 6px;padding:6px 8px;border-radius:14px;background:var(--card2);border:1px solid rgba(200,90,255,.4);box-shadow:var(--glow)}
+#mini.on{display:flex}
+#mini .art{width:42px;height:42px;border-radius:8px;overflow:hidden;flex:none}
+#mini .m{flex:1;text-align:left;line-height:1.15;overflow:hidden}#mini b{font:600 16px "Barlow Condensed";display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mini small{color:var(--mut);font-size:13px}
+nav{display:none;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.on{display:grid}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;min-height:58px;font:600 14px "Barlow Condensed";color:var(--mut)}
+nav button.on{color:var(--pri2)}
+#toast{position:absolute;left:50%;bottom:140px;transform:translate(-50%,20px);background:#2a1650;color:#fff;padding:10px 16px;border-radius:12px;font:500 15px Barlow;opacity:0;pointer-events:none;transition:.25s;max-width:88%;text-align:center;border:1px solid rgba(200,90,255,.5);z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.dlg{position:absolute;inset:0;background:rgba(5,2,12,.7);display:none;align-items:flex-end;z-index:8}
+.dlg.on{display:flex}
+.dlg>div{width:100%;background:var(--card);border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));border-top:1px solid rgba(200,90,255,.5)}
+.dlg h3{margin:0 0 8px;font:700 22px "Barlow Condensed"}.dlg p{color:var(--mut);margin:6px 0}
+.dlg .row2{display:flex;gap:10px;margin-top:14px}.dlg .row2 .btn{flex:1;margin:0}
+.ghost{background:var(--card2);color:var(--ink)!important;border:1px solid var(--line)}
+</style>
+<div id="mini"><button class="art" id="mart" data-go="player"></button><button class="m" data-go="player"><b id="mt"></b><small id="ma"></small></button><button class="pb" id="mpp" aria-label="Main/Jeda"><svg class="i"><use href="#play"/></svg></button></div>
+<nav id="nav">
+ <button data-go="home"><svg class="i"><use href="#home"/></svg><span data-t="home"></span></button>
+ <button data-go="player"><svg class="i"><use href="#note"/></svg><span data-t="player"></span></button>
+ <button data-go="queue"><svg class="i"><use href="#list"/></svg><span data-t="queue"></span></button>
+ <button data-go="settings"><svg class="i"><use href="#dots"/></svg><span data-t="more"></span></button>
+</nav>
+<div id="toast"></div>
+<div class="dlg" id="dlg"><div id="dlgc"></div></div>
+<audio id="au" preload="auto"></audio>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>{t=Math.max(0,t|0);return String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+
+const T={ms:{home:'Home',player:'Player',queue:'Queue',more:'More',pick:'Pilih Lagu',fav:'Senarai Favorit',hist:'Sejarah Lagu',chart:'Carta Popular',popular:'Lagu Popular',all:'Lihat Semua',np:'Now Playing',songs:'Senarai Lagu',search:'Cari lagu...',qt:'Antrian Lagu',add:'Tambah Lagu',clear:'Kosongkan Antrian',set:'Tetapan',dark:'Mod Gelap',ql:'Kualiti Audio',lang:'Bahasa',notif:'Notifikasi',about:'Tentang Aplikasi',help:'Bantuan & Sokongan',vocal:'Vokal',vol:'Suara',favb:'Favorit',queueb:'Antrian',imp:'Import lagu sendiri (MP3 + LRC)',impnote:'Lagu demo di atas ialah lagu asal ciptaan aplikasi ini. Tambah lagu anda sendiri: pilih fail audio dan fail lirik .lrc yang sama nama.',empty:'Tiada lagu di sini lagi',aboutT:'Tentang',thanks:'Terima Kasih',built:'Dibangunkan dengan',built2:'untuk pencinta karaoke',qlv:['Rendah','Normal','Tinggi'],langv:'Bahasa Melayu',banner:['Karaoke','Tanpa Had','Untuk Semua'],lAll:'Semua',plays:'kali',noLyr:'Tiada lirik. Tambah fail .lrc yang sama nama dengan lagu.',intro:'Sedia untuk menyanyi…',qEmpty:'Antrian kosong. Tekan Tambah Lagu.',added:'Ditambah ke antrian',vOff:'Vokal panduan dimatikan — giliran anda!',vOn:'Vokal panduan dihidupkan',nowp:'Sedang dimainkan',confirmQ:'Kosongkan semua lagu dalam antrian?',yes:'Ya, kosongkan',no:'Batal',favAdd:'Ditambah ke Favorit',favRm:'Dibuang dari Favorit',prep:'Menyediakan lagu…',helpT:'Bantuan',helpB:['Tekan Pilih Lagu dan butang ▶ untuk menyanyi.','Tekan Vokal untuk buang suara penyanyi (berfungsi pada lagu stereo).','Import MP3 anda bersama fail lirik .lrc untuk lirik bergerak.','Butang + menambah lagu ke antrian.'],close:'Tutup',imported:'lagu diimport'},
+en:{home:'Home',player:'Player',queue:'Queue',more:'More',pick:'Pick a Song',fav:'Favourites',hist:'History',chart:'Top Chart',popular:'Popular Songs',all:'See All',np:'Now Playing',songs:'Song List',search:'Search songs...',qt:'Song Queue',add:'Add Song',clear:'Clear Queue',set:'Settings',dark:'Dark Mode',ql:'Audio Quality',lang:'Language',notif:'Notifications',about:'About the App',help:'Help & Support',vocal:'Vocal',vol:'Volume',favb:'Favourite',queueb:'Queue',imp:'Import your own songs (MP3 + LRC)',impnote:'The demo songs above are original songs made for this app. Add your own: pick an audio file and a .lrc lyric file with the same name.',empty:'No songs here yet',aboutT:'About',thanks:'Thank You',built:'Built with',built2:'for karaoke lovers',qlv:['Low','Normal','High'],langv:'English',banner:['Karaoke','Unlimited','For Everyone'],lAll:'All',plays:'plays',noLyr:'No lyrics. Add a .lrc file with the same name as the song.',intro:'Get ready to sing…',qEmpty:'Queue is empty. Tap Add Song.',added:'Added to queue',vOff:'Guide vocal off — your turn!',vOn:'Guide vocal on',nowp:'Now playing',confirmQ:'Clear every song in the queue?',yes:'Yes, clear',no:'Cancel',favAdd:'Added to Favourites',favRm:'Removed from Favourites',prep:'Preparing song…',helpT:'Help',helpB:['Tap Pick a Song, then ▶ to sing.','Tap Vocal to remove the singer\'s voice (works on stereo songs).','Import your MP3 with a .lrc lyric file for moving lyrics.','The + button adds a song to the queue.'],close:'Close',imported:'songs imported'}};
+
+/* Original demo songs written for this app (sample content) */
+const DEMOS=[
+ {id:'d1',title:'Bintang Malam',artist:'GEMINIFM Demo',art:'stars',bpm:96,key:62,seed:7,rh:[1,1,1,1,1,1,2],prog:[[0,4,7],[9,12,16],[5,9,12],[7,11,14]],lyrics:['Bintang malam bersinar terang','Menemani hati yang riang','Kita nyanyi bersama-sama','Lagu indah penuh makna','Angin bertiup lembut di pantai','Ombak memanggil jangan berhenti','Suara kita naik ke langit','Malam ini milik kita']},
+ {id:'d2',title:'Pantai Senja',artist:'GEMINIFM Demo',art:'sunset',bpm:84,key:60,seed:21,rh:[1.5,.5,1,1,1.5,.5,2],prog:[[0,4,7],[7,11,14],[9,12,16],[5,9,12]],lyrics:['Di pantai senja kita berjalan','Langit jingga penuh harapan','Pasir putih di bawah kaki','Kenangan manis tak terganti','Burung camar terbang pulang','Matahari tenggelam perlahan','Peluk erat saat ini','Senja indah sampai nanti']},
+ {id:'d3',title:'Langkah Baru',artist:'GEMINIFM Demo',art:'rise',bpm:112,key:64,seed:3,rh:[.5,.5,1,.5,.5,1,1,1,2],prog:[[0,4,7],[5,9,12],[9,12,16],[7,11,14]],lyrics:['Buka mata hari yang baru','Tinggalkan semua yang berlalu','Langkah kecil jadi besar','Impian kita makin segar','Jatuh bangun takkan menyerah','Hati kuat jiwa pun cerah','Bersama kita pasti boleh','Nyanyi kuat sampai ke bulan']},
+ {id:'d4',title:'Rindu Kampung',artist:'GEMINIFM Demo',art:'hills',bpm:76,key:55,seed:42,rh:[2,1,1,1,1,2],prog:[[0,4,7],[9,12,16],[2,5,9],[7,11,14]],lyrics:['Sawah hijau terbentang luas','Angin pagi terasa bebas','Ibu menunggu di beranda','Senyum manis penuh cinta','Jauh di kota aku merantau','Hati ini sentiasa rindu','Bila cuti aku kan pulang','Ke kampung halaman tersayang']},
+ {id:'d5',title:'Irama Kota',artist:'GEMINIFM Demo',art:'neon',bpm:120,key:57,seed:11,rh:[.5,.5,.5,.5,1,1,.5,.5,1,2],prog:[[0,3,7],[8,12,15],[3,7,10],[10,14,17]],lyrics:['Lampu kota menyala-nyala','Jalan sibuk tak pernah lena','Rentak laju di hujung jari','Kita menari sampai pagi','Bunyi hon jadi muzik kita','Langkah kaki ikut irama','Angkat tangan semua orang','Malam ini kita terbang']}
+];
+
+const S={songs:DEMOS.map(d=>({...d})),queue:DEMOS.map(d=>d.id),qi:-1,page:'splash',prev:'home',list:'all',q:'',shuffle:false,repeat:0,vocal:true,vol:.9,viz:0,set:{dark:true,ql:1,lang:'ms',notif:true},favs:['d2'],hist:[],plays:{d1:12,d2:9,d3:7,d4:5,d5:3}};
+try{const sv=JSON.parse(localStorage.getItem('gfm-karaoke')||'null');if(sv){Object.assign(S.set,sv.set||{});['favs','hist','plays'].forEach(k=>sv[k]&&(S[k]=sv[k]));if(typeof sv.vol=='number')S.vol=sv.vol}}catch(e){}
+const save=()=>{try{localStorage.setItem('gfm-karaoke',JSON.stringify({set:S.set,favs:S.favs,hist:S.hist.filter(id=>id[0]=='d'),plays:S.plays,vol:S.vol}))}catch(e){}};
+const t=k=>T[S.set.lang][k]??T.ms[k];
+const song=id=>S.songs.find(s=>s.id==id);
+const cur=()=>S.qi>=0?song(S.queue[S.qi]):null;
+
+function art(s){
+ const a=s.art;let g='';
+ if(a=='stars'){g='<rect width="100" height="100" fill="url(#gstars)"/>'+[[12,14],[30,30],[70,12],[85,35],[50,22],[20,55],[62,48],[90,70],[40,64],[8,80],[75,82]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?0.8:1.6}" fill="#fff"/>`).join('')+'<path d="M0 85c25-12 55-4 100-14v29H0z" fill="#0a0f30"/><path d="M20 10a10 10 0 1 0 10 14 8 8 0 1 1-10-14z" fill="#fff6c0"/>'}
+ else if(a=='sunset'){g='<rect width="100" height="100" fill="url(#gsunset)"/><circle cx="50" cy="66" r="16" fill="#ffe36b"/><rect y="70" width="100" height="30" fill="#2a0e3a"/><path d="M0 74h100" stroke="#ff9a3c" stroke-width="1.5" opacity=".7"/><g fill="#140620"><path d="M18 72c0-16 2-26 4-34l1.5.3c-1.5 8-3 18-3 33.7z"/><path d="M22 38c-6-3-12-2-16 2 6-1 10 0 15 2-5 0-9 3-11 7 4-3 8-5 13-5z"/><path d="M23 38c6-4 12-3 16 1-6-1-10 0-14 2 5 1 9 4 10 8-3-3-7-5-12-6z"/><path d="M80 72c0-12-1-20-3-26l1.5-.4c2 6 3 14 3 26.4z"/><path d="M78 46c-5-3-10-2-13 1 5 0 8 0 12 2-4 1-7 3-8 6 3-2 6-4 10-4zM79 46c5-3 10-2 13 2-5-1-8 0-11 1"/></g>'}
+ else if(a=='rise'){g='<rect width="100" height="100" fill="url(#grise)"/><circle cx="50" cy="62" r="14" fill="#fff3b0"/><path d="M0 70l22-16 18 12 18-18 22 16 20-10v46H0z" fill="#4a1a6b"/><path d="M48 70v-12l-6-8M48 58l6-9M48 70l-4 12M48 70l4 12" stroke="#1a0828" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle cx="48" cy="54" r="3" fill="#1a0828"/>'}
+ else if(a=='hills'){g='<rect width="100" height="100" fill="url(#ghills)"/><circle cx="78" cy="22" r="9" fill="#fff6a8"/><path d="M0 62c20-10 40-10 60-2s30 6 40 0v40H0z" fill="#52c46e"/><path d="M0 78c30-8 60-6 100 0v22H0z" fill="#2f9a4b"/><path d="M14 70l9-8 9 8v9H14z" fill="#8a4b2a"/><path d="M12 70l11-10 11 10" fill="none" stroke="#5a2c14" stroke-width="2"/>'}
+ else {g='<rect width="100" height="100" fill="url(#gneon)"/>'+[10,24,38,52,66,80].map((x,i)=>`<rect x="${x}" y="${40+(i*17%30)}" width="10" height="${60-(i*17%30)}" fill="#1a0533" stroke="#ff7af0" stroke-width=".6"/>`).join('')+'<path d="M56 18v20a5 5 0 1 1-3-4.5V18l14-3v4z" fill="#fff" opacity=".9"/>'}
+ return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">${g}</svg>`;
+}
+
+/* ---- audio synthesis for demo songs ---- */
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};
+const SC=[0,2,4,5,7,9,11],hz=m=>440*2**((m-69)/12);
+function plan(s){const beat=60/s.bpm,bar=beat*4,intro=2*bar;s.lines=s.lyrics.map((x,i)=>({t:intro+i*2*bar,e:intro+i*2*bar+7*beat,end:intro+(i+1)*2*bar,text:x}));s.len=intro+s.lyrics.length*2*bar+2*bar}
+async function render(s){
+ const sr=[16000,22050,32000][S.set.ql],beat=60/s.bpm,bar=beat*4;plan(s);
+ const ctx=new OfflineAudioContext(2,Math.ceil((s.len+1)*sr),sr),R=rng(s.seed);
+ const mst=ctx.createGain();mst.gain.value=.55;mst.connect(ctx.destination);
+ const P=x=>{const p=ctx.createStereoPanner();p.pan.value=x;p.connect(mst);return p};
+ const pL=P(-.75),pR=P(.75),pB=P(-.45),pC=P(0),pS=P(.5),pH=P(.85);
+ const nb=ctx.createBuffer(1,sr*.3|0,sr),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ const tone=(f,st,d,type,v,out,a=.01)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(v,st+a);g.gain.setTargetAtTime(0,st+d*.75,d*.2);o.connect(g);g.connect(out);o.start(st);o.stop(st+d+.4);return o};
+ const noise=(st,d,v,out,hp)=>{const b=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();b.buffer=nb;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,st);g.gain.exponentialRampToValueAtTime(.001,st+d);b.connect(f);f.connect(g);g.connect(out);b.start(st);b.stop(st+d+.05)};
+ const kick=st=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(140,st);o.frequency.exponentialRampToValueAtTime(45,st+.15);g.gain.setValueAtTime(.9,st);g.gain.exponentialRampToValueAtTime(.001,st+.3);o.connect(g);g.connect(pB);o.start(st);o.stop(st+.32)};
+ const nBars=Math.round(s.len/bar);
+ for(let b=0;b<nBars;b++){
+  const st=b*bar,ch=s.prog[b%4],last=b==nBars-1;
+  ch.forEach((c,i)=>tone(hz(s.key+c),st,last?bar*2:bar,'triangle',.07,pR,.08));
+  tone(hz(s.key-24+ch[0]),st,beat*2,'triangle',.32,pB);tone(hz(s.key-24+ch[0]),st+beat*2,beat*2,'triangle',.28,pB);
+  if(last)continue;
+  for(let k=0;k<8;k++){tone(hz(s.key+12+ch[k%3]),st+k*beat/2,beat/2,'square',.025,pL);noise(st+k*beat/2,.05,.12,pH,7000)}
+  if(b>0){kick(st);kick(st+beat*2);noise(st+beat,.18,.35,pS,1500);noise(st+beat*3,.18,.35,pS,1500)}
+ }
+ s.lines.forEach((ln,li)=>{
+  let idx=7+(R()*3|0),tt=ln.t;
+  s.rh.forEach((d,ni)=>{
+   const bi=Math.floor((tt+1e-4)/bar),ch=s.prog[bi%4];
+   idx=Math.max(3,Math.min(12,idx+[-2,-1,-1,0,1,1,2][R()*7|0]));
+   let m=s.key+12*Math.floor(idx/7)+SC[idx%7];
+   const onBeat=Math.abs(((tt/beat)%2))<1e-3;
+   if(onBeat||ni==s.rh.length-1){const cs=ch.flatMap(c=>[s.key+c,s.key+c+12]);m=cs.reduce((a,c)=>Math.abs(c-m)<Math.abs(a-m)?c:a,cs[0])}
+   const o=tone(hz(m),tt,d*beat*.92,'triangle',.22,pC,.03);
+   const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=5.5;lg.gain.value=hz(m)*.006;lfo.connect(lg);lg.connect(o.frequency);lfo.start(tt);lfo.stop(tt+d*beat+.4);
+   tt+=d*beat;
+  });
+ });
+ return ctx.startRendering();
+}
+function wav(buf){const ch=buf.numberOfChannels,n=buf.length,sr=buf.sampleRate,ab=new ArrayBuffer(44+n*ch*2),v=new DataView(ab);let p=0;const w=s=>{for(const c of s)v.setUint8(p++,c.charCodeAt(0))},u32=x=>{v.setUint32(p,x,true);p+=4},u16=x=>{v.setUint16(p,x,true);p+=2};
+ w('RIFF');u32(36+n*ch*2);w('WAVEfmt ');u32(16);u16(1);u16(ch);u32(sr);u32(sr*ch*2);u16(ch*2);u16(16);w('data');u32(n*ch*2);
+ const d=[...Array(ch)].map((_,i)=>buf.getChannelData(i));for(let i=0;i<n;i++)for(let c=0;c<ch;c++){v.setInt16(p,Math.max(-1,Math.min(1,d[c][i]))*32767,true);p+=2}
+ return new Blob([ab],{type:'audio/wav'})}
+async function renderAll(){const demos=S.songs.filter(s=>s.id[0]=='d');let i=0;for(const s of demos){$('#lt').textContent=`Loading... ${Math.round(i/demos.length*100)}%`;try{const b=await render(s);if(s.url)URL.revokeObjectURL(s.url);s.url=URL.createObjectURL(wav(b))}catch(e){plan(s)}i++}}
+
+/* ---- audio graph with vocal remover ---- */
+const au=$('#au');let ac,an,dry,wet,out,fd;
+function ensure(){if(ac||!window.AudioContext&&!window.webkitAudioContext)return;try{ac=new(window.AudioContext||window.webkitAudioContext)();const src=ac.createMediaElementSource(au);dry=ac.createGain();wet=ac.createGain();out=ac.createGain();an=ac.createAnalyser();an.fftSize=128;an.smoothingTimeConstant=.75;fd=new Uint8Array(an.frequencyBinCount);
+ const sp=ac.createChannelSplitter(2),inv=ac.createGain(),mg=ac.createGain();inv.gain.value=-1;mg.gain.value=.8;src.connect(dry);src.connect(sp);sp.connect(mg,0);sp.connect(inv,1);inv.connect(mg);mg.connect(wet);dry.connect(out);wet.connect(out);out.connect(an);an.connect(ac.destination);mix()}catch(e){ac=null}}
+function mix(){if(ac){dry.gain.value=S.vocal?1:0;wet.gain.value=S.vocal?0:1;out.gain.value=S.vol;au.volume=1}else au.volume=S.vol}
+
+function playAt(i){
+ if(i<0||i>=S.queue.length)return;S.qi=i;const s=cur();ensure();ac&&ac.resume();
+ if(!s.url){toast(t('prep'));return}
+ au.src=s.url;au.play().catch(()=>{});
+ S.hist=[s.id,...S.hist.filter(x=>x!=s.id)].slice(0,30);S.plays[s.id]=(S.plays[s.id]||0)+1;save();
+ if(S.set.notif)toast('♪ '+t('nowp')+': '+s.title);
+ showSong();
+}
+function playId(id){let i=S.queue.indexOf(id);if(i<0){S.queue.splice(S.qi+1,0,id);i=S.qi+1}playAt(i);go('player')}
+function next(auto){if(!S.queue.length)return;if(auto&&S.repeat==2)return playAt(S.qi);let i=S.shuffle&&S.queue.length>1?(()=>{let r;do r=Math.random()*S.queue.length|0;while(r==S.qi);return r})():S.qi+1;if(i>=S.queue.length){if(S.repeat==1||!auto)i=0;else{au.pause();return}}playAt(i)}
+function prev(){if(au.currentTime>3){au.currentTime=0;return}playAt(Math.max(0,S.qi-1))}
+au.addEventListener('ended',()=>next(true));
+au.addEventListener('play',ppIcons);au.addEventListener('pause',ppIcons);
+function ppIcons(){const p=!au.paused;$('#ppb use').setAttribute('href',p?'#pause':'#play');$('#mpp use').setAttribute('href',p?'#pause':'#play')}
+function toggle(){if(!cur()){S.queue.length&&playAt(0);return}ensure();ac&&ac.resume();au.paused?au.play().catch(()=>{}):au.pause()}
+
+function showSong(){const s=cur();if(!s)return;$('#ptitle').textContent=s.title;$('#partist').textContent=s.artist;
+ $('#bigart').innerHTML=art(s).replace(/^<svg[^>]*>|<\/svg>$/g,'').replace('height="100"','height="100"');
+ $('#bigart').setAttribute('viewBox','0 8 100 69');$('#mart').innerHTML=art(s);$('#mt').textContent=s.title;$('#ma').textContent=s.artist;favIcon();updMini()}
+function favIcon(){const s=cur(),on=s&&S.favs.includes(s.id);$('#bfav use').setAttribute('href',on?'#starf':'#star');$('#bfav').classList.toggle('on',!!on)}
+
+/* ---- lyrics + progress loop ---- */
+let lastLy='';
+function tick(){
+ const s=cur(),d=au.duration||s?.len||0,c=au.currentTime||0;
+ if(s&&S.page=='player'){
+  if(!seeking){$('#seek').value=d?c/d*1000:0}$('#seek').style.setProperty('--v',($('#seek').value/10)+'%');
+  $('#tcur').textContent=fmt(c);$('#tdur').textContent=fmt(d);
+  const L=s.lines||[];let h;
+  if(!L.length)h=`<div class="ly nx">${esc(t('noLyr'))}</div>`;
+  else{const i=L.findIndex((l,k)=>c>=l.t&&c<(l.end??(L[k+1]?.t??l.t+6)));
+   if(i<0&&c<L[0].t){const left=Math.ceil(L[0].t-c);h=`<div class="ly ct">${left<=3?left:'♪ '+esc(t('intro'))}</div><div class="ly nx">${esc(L[0].text)}</div>`}
+   else if(i<0){const j=L.findIndex(l=>l.t>c);h=j>=0?`<div class="ly nx">♪ ♪ ♪</div><div class="ly nx">${esc(L[j].text)}</div>`:'<div class="ly ct">♪ ♪ ♪</div>'}
+   else{const l=L[i],e=l.e??(l.end??(L[i+1]?.t??l.t+5)),p=Math.min(100,Math.max(0,(c-l.t)/(e-l.t)*100));h=`<div class="ly cur" style="--p:${p.toFixed(1)}%">${esc(l.text)}</div>`+(L[i+1]?`<div class="ly nx">${esc(L[i+1].text)}</div>`:'')}}
+  const key=h.replace(/--p:[\d.]+%/,'');if(key!==lastLy){$('#lyr').innerHTML=h;lastLy=key}else{const el=$('#lyr .cur');if(el){const m=h.match(/--p:([\d.]+%)/);m&&el.style.setProperty('--p',m[1])}}
+  draw();
+ }
+ requestAnimationFrame(tick);
+}
+const cv=$('#viz'),cx=cv.getContext('2d');
+function draw(){const W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;if(cv.width!=W*r){cv.width=W*r;cv.height=H*r}cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,W,H);
+ const n=Math.max(16,Math.floor(W/7)),g=cx.createLinearGradient(0,0,W,0);g.addColorStop(0,'#5a3bff');g.addColorStop(.5,'#3fb7ff');g.addColorStop(1,'#d13bff');cx.fillStyle=g;
+ if(an&&!au.paused)an.getByteFrequencyData(fd);
+ for(let i=0;i<n;i++){const v=an&&!au.paused?fd[Math.floor(i/n*fd.length*.8)]/255:.06+.04*Math.sin(i+Date.now()/400);const h=Math.max(2,v*H*(S.viz?.5:1));
+  if(S.viz)cx.fillRect(i*W/n,H/2-h,W/n-2,h*2);else for(let y=H;y>H-h;y-=5)cx.fillRect(i*W/n,y-4,W/n-2,3.5)}}
+
+/* ---- pages ---- */
+const NAVP=['home','songs','queue'];
+function go(p){if(p==S.page)return;if(p!='player')S.prev=p;else if(S.page!='player')S.prevP=S.page;S.page=p;
+ $$('.page').forEach(e=>e.classList.toggle('on',e.id==p));
+ $('#nav').classList.toggle('on',NAVP.includes(p));
+ $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go==({songs:'home'}[p]||p)));
+ if(p=='home')renderHome();if(p=='songs')renderSongs();if(p=='queue')renderQueue();if(p=='settings')renderSet();if(p=='player'){if(!cur()&&S.queue.length)showPreview();lastLy=''}
+ updMini();$('#'+p).scrollTop=0}
+function showPreview(){const s=song(S.queue[0]);$('#ptitle').textContent=s.title;$('#partist').textContent=s.artist;$('#bigart').innerHTML=art(s).replace(/^<svg[^>]*>|<\/svg>$/g,'');$('#bigart').setAttribute('viewBox','0 8 100 69')}
+function updMini(){$('#mini').classList.toggle('on',!!cur()&&NAVP.includes(S.page))}
+
+function i18n(){$$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('#q').placeholder=t('search');const b=t('banner');$('#btxt').innerHTML=`${esc(b[0])}<b>${esc(b[1])}</b><i>${esc(b[2])}</i>`;document.documentElement.lang=S.set.lang}
+
+function renderHome(){const top=[...S.songs].sort((a,b)=>(S.plays[b.id]||0)-(S.plays[a.id]||0));
+ $('#poprow').innerHTML=top.map(s=>`<button class="card" data-play="${esc(s.id)}"><div class="art">${art(s)}</div><b>${esc(s.title)}</b><small>${esc(s.artist)}</small></button>`).join('')}
+
+function renderSongs(){
+ const L=S.list;$('#sltitle').textContent=L=='all'?t('songs'):t({fav:'fav',hist:'hist',chart:'chart'}[L]);
+ $('#chips').innerHTML=[['all',t('lAll')],['fav',t('fav')],['hist',t('hist')],['chart',t('chart')]].map(([k,v])=>`<button class="chip${k==L?' on':''}" data-list="${k}">${esc(v)}</button>`).join('');
+ let arr=L=='fav'?S.favs.map(song).filter(Boolean):L=='hist'?S.hist.map(song).filter(Boolean):L=='chart'?[...S.songs].sort((a,b)=>(S.plays[b.id]||0)-(S.plays[a.id]||0)):S.songs;
+ const q=S.q.trim().toLowerCase();if(q)arr=arr.filter(s=>(s.title+' '+s.artist).toLowerCase().includes(q));
+ $('#slist').innerHTML=arr.length?arr.map((s,i)=>`<div class="song">${L=='chart'?`<span style="font:700 20px 'Barlow Condensed';width:20px;color:${i<3?'var(--yel)':'var(--mut)'}">${i+1}</span>`:''}<div class="art">${art(s)}</div><button class="m" data-play="${esc(s.id)}"><b>${esc(s.title)}</b><small>${esc(s.artist)}</small></button>${L=='chart'?`<span class="cnt">${S.plays[s.id]||0} ${esc(t('plays'))}</span>`:''}<button class="ab" data-add="${esc(s.id)}" aria-label="${esc(t('add'))}"><svg class="i" style="width:18px"><use href="#plus"/></svg></button><button class="pb" data-play="${esc(s.id)}" aria-label="Main"><svg class="i"><use href="#play"/></svg></button></div>`).join(''):`<div class="empty">${esc(t('empty'))}</div>`}
+
+function renderQueue(){$('#qlist').innerHTML=S.queue.length?S.queue.map((id,i)=>{const s=song(id);return `<div class="qi${i==S.qi?' cur':''}"><span class="n">${i+1}</span><button class="m" data-qp="${i}"><b>${esc(s.title)}</b><small>${esc(s.artist)}</small></button>${i==S.qi?'<svg class="i eqi"><use href="#eq"/></svg>':''}<button class="ib" data-qd="${i}" aria-label="Buang" style="color:var(--mut)"><svg class="i" style="width:18px"><use href="#x"/></svg></button></div>`}).join(''):`<div class="empty">${esc(t('qEmpty'))}</div>`}
+
+function renderSet(){$('#sdark .sw').classList.toggle('on',S.set.dark);$('#snot .sw').classList.toggle('on',S.set.notif);$('#sql em').textContent=t('qlv')[S.set.ql];$('#slang em').textContent=t('langv')}
+function applyMode(){$('#app').dataset.mode=S.set.dark?'dark':'light'}
+
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+function dialog(h){$('#dlgc').innerHTML=h;$('#dlg').classList.add('on')}
+const closeDlg=()=>$('#dlg').classList.remove('on');
+
+/* ---- events ---- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,[data-go]');if(!b)return;const d=b.dataset;
+ if(d.go){go(d.go);return}
+ if(d.list){S.list=d.list;S.q='';$('#q').value='';S.page=='songs'?renderSongs():go('songs');return}
+ if(d.play){playId(d.play);return}
+ if(d.add){S.queue.push(d.add);toast(t('added'));return}
+ if(d.qp){playAt(+d.qp);renderQueue();return}
+ if(d.qd!==undefined){const i=+d.qd;S.queue.splice(i,1);if(i<S.qi)S.qi--;else if(i==S.qi){au.pause();S.qi=-1;updMini()}renderQueue();return}
+ if(d.close!==undefined){closeDlg();return}
+ if(d.clr!==undefined){S.queue=[];S.qi=-1;au.pause();closeDlg();renderQueue();updMini();return}
+});
+$('#dlg').addEventListener('click',e=>{if(e.target.id=='dlg')closeDlg()});
+$('#ppb').onclick=toggle;$('#mpp').onclick=toggle;$('#nextb').onclick=()=>next(false);$('#prevb').onclick=prev;
+$('#pback').onclick=()=>go(S.prevP&&S.prevP!='player'?S.prevP:'home');
+$('#shuf').onclick=()=>{S.shuffle=!S.shuffle;$('#shuf').classList.toggle('on',S.shuffle)};
+$('#rep').onclick=()=>{S.repeat=(S.repeat+1)%3;$('#rep').classList.toggle('on',S.repeat>0);$('#rep').classList.toggle('rp1',S.repeat==2)};
+$('#vizbtn').onclick=()=>S.viz^=1;
+$('#bvoc').onclick=()=>{S.vocal=!S.vocal;ensure();mix();$('#bvoc use').setAttribute('href',S.vocal?'#mic':'#micoff');$('#bvoc').classList.toggle('on',!S.vocal);toast(S.vocal?t('vOn'):t('vOff'))};
+$('#bvol').onclick=()=>{dialog(`<h3>${esc(t('vol'))}</h3><div style="display:flex;align-items:center;gap:12px;margin:14px 0"><svg class="i" style="color:var(--pri2)"><use href="#vol"/></svg><input type="range" id="volr" min="0" max="100" value="${Math.round(S.vol*100)}" style="--v:${Math.round(S.vol*100)}%" aria-label="${esc(t('vol'))}"><b id="volv" style="width:44px;text-align:right">${Math.round(S.vol*100)}%</b></div><button class="btn bp" data-close>${esc(t('close'))}</button>`);
+ $('#volr').oninput=e=>{S.vol=e.target.value/100;e.target.style.setProperty('--v',e.target.value+'%');$('#volv').textContent=e.target.value+'%';mix();save()}};
+$('#bfav').onclick=()=>{const s=cur();if(!s)return;const i=S.favs.indexOf(s.id);i<0?S.favs.unshift(s.id):S.favs.splice(i,1);toast(i<0?t('favAdd'):t('favRm'));favIcon();save()};
+const clr=()=>S.queue.length&&dialog(`<h3>${esc(t('clear'))}</h3><p>${esc(t('confirmQ'))}</p><div class="row2"><button class="btn ghost" data-close>${esc(t('no'))}</button><button class="btn br" data-clr>${esc(t('yes'))}</button></div>`);
+$('#qclr').onclick=clr;$('#qclr2').onclick=clr;
+let seeking=false;const sk=$('#seek');
+sk.oninput=()=>{seeking=true;sk.style.setProperty('--v',sk.value/10+'%');$('#tcur').textContent=fmt(sk.value/1000*(au.duration||0))};
+sk.onchange=()=>{if(au.duration)au.currentTime=sk.value/1000*au.duration;seeking=false};
+$('#q').oninput=e=>{S.q=e.target.value;renderSongs()};
+$('#sdark').onclick=()=>{S.set.dark=!S.set.dark;applyMode();renderSet();save()};
+$('#snot').onclick=()=>{S.set.notif=!S.set.notif;renderSet();save()};
+$('#slang').onclick=()=>{S.set.lang=S.set.lang=='ms'?'en':'ms';i18n();renderSet();save()};
+$('#sql').onclick=async()=>{S.set.ql=(S.set.ql+1)%3;renderSet();save();toast(t('ql')+': '+t('qlv')[S.set.ql]);const c=cur(),pos=au.currentTime,was=!au.paused;
+ for(const s of S.songs.filter(s=>s.id[0]=='d')){const b=await render(s);if(s.url)URL.revokeObjectURL(s.url);s.url=URL.createObjectURL(wav(b))}
+ if(c&&c.id[0]=='d'){au.src=c.url;au.currentTime=pos;was&&au.play().catch(()=>{})}};
+$('#shelp').onclick=()=>dialog(`<h3>${esc(t('helpT'))}</h3>${t('helpB').map(x=>`<p>• ${esc(x)}</p>`).join('')}<button class="btn bp" style="margin-top:14px" data-close>${esc(t('close'))}</button>`);
+
+/* ---- import own songs + LRC ---- */
+function parseLRC(txt){const out=[],meta={};txt.split(/\r?\n/).forEach(line=>{const tags=[...line.matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g)];const m=line.match(/^\[(ti|ar):(.*)\]/i);if(m)meta[m[1].toLowerCase()]=m[2].trim();if(!tags.length)return;const text=line.replace(/\[[^\]]*\]/g,'').trim();tags.forEach(g=>out.push({t:+g[1]*60+parseFloat(g[2].replace(':','.')),text}))});
+ out.sort((a,b)=>a.t-b.t);const L=out.filter(l=>l.text);L.forEach((l,i)=>{const nx=out.find(o=>o.t>l.t);l.end=nx?nx.t:l.t+6;l.e=Math.min(l.end,l.t+Math.max(2,(l.end-l.t)*.92))});return{lines:L,meta}}
+let uid=0;
+$('#file').onchange=async e=>{const files=[...e.target.files],base=n=>n.replace(/\.[^.]+$/,'').toLowerCase();const lrcs={};
+ for(const f of files)if(/\.(lrc|txt)$/i.test(f.name))lrcs[base(f.name)]=parseLRC(await f.text());
+ let n=0;for(const f of files){if(/\.(lrc|txt)$/i.test(f.name))continue;const nm=f.name.replace(/\.[^.]+$/,''),parts=nm.split(' - '),l=lrcs[base(f.name)];
+  const s={id:'u'+(++uid),title:l?.meta.ti||(parts[1]||parts[0]).trim(),artist:l?.meta.ar||(parts[1]?parts[0].trim():'Lagu Saya'),art:'neon',url:URL.createObjectURL(f),lines:l?l.lines:[]};S.songs.push(s);S.queue.push(s.id);n++}
+ e.target.value='';if(n){toast(n+' '+t('imported'));S.list='all';renderSongs()}};
+
+/* ---- Android back button ---- */
+window.gfmBack=()=>{if($('#dlg').classList.contains('on')){closeDlg();return true}if(S.page=='home'||S.page=='splash')return false;if(S.page=='player'){$('#pback').click();return true}go(S.page=='about'?'settings':'home');return true};
+/* ---- boot ---- */
+$('#sbars').innerHTML=[...Array(16)].map((_,i)=>`<i style="animation-delay:${(i*137%900)/1000}s;animation-duration:${.6+(i*53%50)/100}s"></i>`).join('');
+applyMode();i18n();
+(async()=>{const t0=Date.now();await renderAll();$('#lt').textContent='Loading... 100%';setTimeout(()=>go('home'),Math.max(300,1500-(Date.now()-t0)))})();
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
