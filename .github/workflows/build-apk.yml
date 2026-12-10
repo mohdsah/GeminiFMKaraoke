@@ -11,6 +11,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
       - name: Sediakan fon (offline dalam app)
         run: |
           mkdir -p app/src/main/assets/fonts /tmp/fonts && cd /tmp/fonts
@@ -24,7 +25,7 @@ jobs:
       - name: Bina APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+          ./gradlew assembleRelease --no-daemon || (sleep 30 && ./gradlew assembleRelease --no-daemon)
           mv app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/GEMINIFM-Karaoke-v2.0.0.apk
       - uses: actions/upload-artifact@v4
         with:
